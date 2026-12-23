@@ -148,11 +148,18 @@ export default async function handler(req, res) {
 
     const data = await emailResponse.json().catch(() => ({}));
     if (!emailResponse.ok || data.error) {
+      let friendlyError =
+        'El servicio de correo rechazó el envío. Revisa RESEND_API_KEY, EMAIL_TO y EMAIL_FROM en Vercel.';
+      if (emailResponse.status === 401) {
+        friendlyError = 'La clave RESEND_API_KEY no es válida. Revísala en Vercel.';
+      } else if (emailResponse.status === 403) {
+        friendlyError =
+          'Si usas el remitente por defecto (onboarding@resend.dev), EMAIL_TO debe ser el mismo correo con el que creaste tu cuenta en Resend.';
+      }
       return res.status(502).json({
         ok: false,
         configured: true,
-        error:
-          'El servicio de correo rechazó el envío. Revisa RESEND_API_KEY, EMAIL_TO y EMAIL_FROM en Vercel.',
+        error: friendlyError,
       });
     }
 
