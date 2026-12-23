@@ -6,24 +6,541 @@
     <title>Navidad Contigo — Un regalo interactivo</title>
     <meta
       name="description"
-      content="Una experiencia interactiva de regalo para el Día de Navidad con efecto parallax, nieve, ramo floral en estrellas ASCII, minijuegos previos, luces LED, fuegos artificiales y carta personalizada."
+      content="Una experiencia interactiva de regalo para el Día de Navidad con efecto parallax, nieve, ramo floral 2D interactivo, minijuegos previos, luces LED, fuegos artificiales y carta personalizada."
     />
     <meta property="og:title" content="Navidad Contigo — Un regalo interactivo" />
     <meta
       property="og:description"
-      content="Un recorrido navideño interactivo con nieve cayendo, un ramo de flores en estrellas ASCII, minijuegos y una carta sorpresa con fuegos artificiales."
+      content="Un recorrido navideño interactivo con nieve cayendo, un ramo de flores 2D, minijuegos y una carta sorpresa con fuegos artificiales."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="./styles.css" />
   </head>
-  <body class="bg-[#2a040c] text-[#fffdf9] antialiased selection:bg-[#d4af37]/30 selection:text-[#fffdf9]">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body>
+    <!-- Lienzo global de nieve y fuegos artificiales -->
+    <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- Único control flotante minimalista (sin menú superior) -->
+    <button
+      id="sound-toggle"
+      class="sound-toggle"
+      type="button"
+      aria-label="Activar sonido navideño"
+      title="Activar música navideña"
+    >
+      <svg id="icon-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+        <line x1="22" y1="9" x2="16" y2="15" />
+        <line x1="16" y1="9" x2="22" y2="15" />
+      </svg>
+      <svg id="icon-sound-on" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </svg>
+      <span id="sound-label" class="sound-toggle-label">Activar música</span>
+    </button>
+
+    <main>
+      <!-- =====================================================
+           PORTADA PARALLAX Y CONTADOR REGRESIVO
+           ===================================================== -->
+      <section class="hero" id="inicio">
+        <div id="hero-bg-wrap" class="hero-bg-wrap">
+          <img
+            id="hero-bg-img"
+            class="hero-bg-img"
+            src="/src/assets/images/hero_christmas_evening_1798033257833.jpg"
+            alt="Noche navideña con árboles nevados y luces doradas"
+            referrerpolicy="no-referrer"
+          />
+          <div class="hero-bg-scrim"></div>
+        </div>
+
+        <div id="hero-glow" class="hero-glow" aria-hidden="true"></div>
+        <div id="hero-stars" class="hero-stars" aria-hidden="true"></div>
+
+        <!-- Trineo de Santa cruzando el cielo -->
+        <div id="hero-sleigh-track" class="hero-sleigh-track" aria-hidden="true">
+          <div class="hero-sleigh">
+            <svg width="230" height="58" viewBox="0 0 230 58" fill="none">
+              <circle cx="10" cy="40" r="1.6" fill="#f3dc98" opacity="0.5" />
+              <circle cx="24" cy="36" r="1.2" fill="#fffdf9" opacity="0.65" />
+              <circle cx="38" cy="42" r="1.8" fill="#f3dc98" opacity="0.7" />
+              <path
+                d="M46 43 C62 47, 88 47, 102 38 C105 36, 107 32, 104 31 C100 30, 99 35, 95 36 L60 36 C56 36, 54 31, 51 28 L49 38 C45 38, 43 41, 46 43 Z"
+                fill="#f3dc98"
+              />
+              <path d="M52 29 L62 24 L82 26 L92 34 L57 34 Z" fill="#f6e6b4" />
+              <circle cx="71" cy="19" r="5" fill="#fffdf9" />
+              <path d="M66 16 L71 8 L77 16 Z" fill="#d9425a" />
+              <circle cx="71" cy="7.5" r="1.8" fill="#fffdf9" />
+              <path d="M63 30 C64 23, 76 23, 78 30 Z" fill="#d9425a" />
+              <path d="M94 31 Q116 26 135 28 M152 28 Q168 25 182 27" stroke="#f3dc98" stroke-width="0.9" opacity="0.7" />
+              <g transform="translate(124, 15)">
+                <ellipse cx="14" cy="16" rx="9" ry="5" fill="#f3dc98" />
+                <path d="M21 13 L25 6 L29 8 L25 15 Z" fill="#f3dc98" />
+                <path d="M25 6 L23 1 M27 6 L30 1" stroke="#f3dc98" stroke-width="1.2" stroke-linecap="round" />
+                <path d="M9 20 L6 28 M13 20 L13 28 M19 19 L23 26 M21 19 L26 24" stroke="#f3dc98" stroke-width="1.5" stroke-linecap="round" />
+              </g>
+              <g transform="translate(174, 12)">
+                <ellipse cx="14" cy="16" rx="9" ry="5" fill="#fff4cf" />
+                <path d="M21 13 L25 6 L29 8 L25 15 Z" fill="#fff4cf" />
+                <path d="M25 6 L23 1 M27 6 L30 1" stroke="#fff4cf" stroke-width="1.2" stroke-linecap="round" />
+                <circle cx="30" cy="8.5" r="2" fill="#e63950" />
+                <path d="M9 20 L6 28 M13 20 L13 28 M19 19 L23 26 M21 19 L26 24" stroke="#fff4cf" stroke-width="1.5" stroke-linecap="round" />
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div id="hero-content" class="hero-content">
+          <p class="hero-edition">Edición Especial · 25 de Diciembre</p>
+          <div class="hero-divider"></div>
+          <h1 class="hero-title gold-foil-text">Para Ti, esta Navidad</h1>
+          <p class="hero-subtitle">
+            Un pequeño universo de nieve, flores, música y sorpresas guardado en una caja de regalo.
+          </p>
+
+          <div class="countdown-box">
+            <div id="countdown-running">
+              <p class="countdown-label">Cuenta regresiva para Navidad</p>
+              <div class="countdown-grid">
+                <div class="countdown-unit">
+                  <span id="cd-days" class="countdown-num">00</span>
+                  <span class="countdown-unit-label">Días</span>
+                </div>
+                <div class="countdown-unit">
+                  <span id="cd-hours" class="countdown-num">00</span>
+                  <span class="countdown-unit-label">Horas</span>
+                </div>
+                <div class="countdown-unit">
+                  <span id="cd-minutes" class="countdown-num">00</span>
+                  <span class="countdown-unit-label">Min</span>
+                </div>
+                <div class="countdown-unit">
+                  <span id="cd-seconds" class="countdown-num">00</span>
+                  <span class="countdown-unit-label">Seg</span>
+                </div>
+              </div>
+            </div>
+            <div id="countdown-arrived" class="hidden">
+              <p class="countdown-arrived-title">¡Feliz Navidad!</p>
+              <p class="countdown-arrived-text">
+                El día mágico ya llegó. Disfruta cada sorpresa preparada para ti.
+              </p>
+            </div>
+          </div>
+
+          <button id="btn-begin" class="hero-cta" type="button">
+            <span>Comenzar el recorrido</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="hero-fade-bottom" aria-hidden="true"></div>
+      </section>
+
+      <!-- =====================================================
+           CAPÍTULO 01: SANTA Y MUÑECO DE NIEVE
+           ===================================================== -->
+      <section id="escena-invierno" class="winter-scene">
+        <div id="winter-hills" class="winter-hills" aria-hidden="true">
+          <svg viewBox="0 0 1440 240" preserveAspectRatio="none">
+            <path d="M0,120 Q280,45 580,115 T1160,95 T1440,130 L1440,240 L0,240 Z" fill="#efe4d2" />
+            <path d="M0,165 Q360,115 740,165 T1440,145 L1440,240 L0,240 Z" fill="#fffdf9" />
+          </svg>
+        </div>
+
+        <div id="winter-flakes" class="winter-flakes" aria-hidden="true">
+          <svg class="winter-flake-icon" style="left:8%;top:18%;animation-duration:4s" viewBox="0 0 24 24">
+            <path stroke="currentColor" stroke-width="1.2" stroke-linecap="round" d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" />
+          </svg>
+          <svg class="winter-flake-icon" style="left:48%;top:12%;animation-duration:4.8s" viewBox="0 0 24 24">
+            <path stroke="currentColor" stroke-width="1.2" stroke-linecap="round" d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" />
+          </svg>
+          <svg class="winter-flake-icon" style="left:90%;top:22%;animation-duration:5.2s" viewBox="0 0 24 24">
+            <path stroke="currentColor" stroke-width="1.2" stroke-linecap="round" d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" />
+          </svg>
+        </div>
+
+        <div class="container">
+          <header class="section-header">
+            <p class="section-kicker section-kicker--dark">Capítulo 01 · Postal del Norte</p>
+            <h2 class="section-title section-title--dark">Los guardianes de esta noche blanca</h2>
+            <p class="section-lead section-lead--dark">
+              Toca a nuestros dos protagonistas para despertar los cascabeles y ver sus saludos navideños.
+            </p>
+          </header>
+
+          <div class="characters-grid">
+            <!-- Santa Claus -->
+            <div id="santa-card" class="character-card">
+              <button id="btn-santa" class="character-btn" type="button" aria-label="Saludar a Santa Claus">
+                <div class="character-shadow"></div>
+                <svg id="svg-santa" class="character-svg" viewBox="0 0 220 250">
+                  <ellipse cx="86" cy="232" rx="18" ry="10" fill="#2b040c" />
+                  <ellipse cx="134" cy="232" rx="18" ry="10" fill="#2b040c" />
+                  <g class="santa-arm-wave">
+                    <path d="M68 136 C44 128, 34 108, 38 92" stroke="#a51c30" stroke-width="20" stroke-linecap="round" fill="none" />
+                    <circle cx="38" cy="90" r="10" fill="#fffdf9" />
+                    <circle cx="36" cy="80" r="9" fill="#c41e3a" />
+                  </g>
+                  <g>
+                    <path d="M152 136 C176 144, 180 162, 174 172" stroke="#a51c30" stroke-width="20" stroke-linecap="round" fill="none" />
+                    <circle cx="174" cy="172" r="9.5" fill="#fffdf9" />
+                    <g transform="translate(160, 178)">
+                      <circle cx="14" cy="20" r="24" fill="#f3dc98" opacity="0.28" />
+                      <path d="M9 6 L19 6 L21 28 L7 28 Z" fill="#f6e09c" stroke="#b68b24" stroke-width="2" />
+                      <path d="M6 6 L22 6 M5 28 L23 28 M14 1 L14 6" stroke="#8a6212" stroke-width="2.2" stroke-linecap="round" />
+                    </g>
+                  </g>
+                  <path d="M62 224 C56 164, 70 116, 110 116 C150 116, 164 164, 158 224 Z" fill="#a51c30" />
+                  <rect x="57" y="212" width="106" height="16" rx="8" fill="#fffdf9" />
+                  <rect x="102" y="122" width="16" height="94" rx="6" fill="#fffdf9" />
+                  <rect x="61" y="170" width="98" height="13" rx="3" fill="#2b040c" />
+                  <rect x="97" y="166" width="26" height="21" rx="4" fill="#d4af37" />
+                  <rect x="103" y="171" width="14" height="11" rx="2" fill="#2b040c" />
+                  <circle cx="110" cy="92" r="30" fill="#fae1cf" />
+                  <circle cx="94" cy="96" r="5" fill="#e58c8a" opacity="0.55" />
+                  <circle cx="126" cy="96" r="5" fill="#e58c8a" opacity="0.55" />
+                  <circle cx="99" cy="86" r="3.2" fill="#2b040c" />
+                  <circle cx="121" cy="86" r="3.2" fill="#2b040c" />
+                  <circle cx="100" cy="85" r="1" fill="#fffdf9" />
+                  <circle cx="122" cy="85" r="1" fill="#fffdf9" />
+                  <path d="M78 96 C78 134, 96 148, 110 148 C124 148, 142 134, 142 96 C132 104, 122 104, 110 100 C98 104, 88 104, 78 96 Z" fill="#fffdf9" />
+                  <circle cx="110" cy="96" r="5.5" fill="#e3a792" />
+                  <path d="M78 76 C84 36, 128 24, 156 54 C146 58, 138 66, 136 74 Z" fill="#a51c30" />
+                  <rect x="75" y="68" width="70" height="15" rx="7.5" fill="#fffdf9" />
+                  <circle cx="158" cy="54" r="9" fill="#fffdf9" />
+                </svg>
+              </button>
+              <h3 class="character-name">Santa Claus</h3>
+              <p id="santa-note" class="character-note">
+                Toca a Santa para escuchar los cascabeles del trineo.
+              </p>
+              <p id="santa-count" class="character-count hidden"></p>
+            </div>
+
+            <!-- Muñeco de Nieve -->
+            <div id="snowman-card" class="character-card">
+              <button id="btn-snowman" class="character-btn" type="button" aria-label="Saludar al muñeco de nieve">
+                <div class="character-shadow"></div>
+                <svg id="svg-snowman" class="character-svg character-svg--snowman" viewBox="0 0 220 250">
+                  <g class="snowman-arm-wave">
+                    <path d="M78 138 L34 114 M48 122 L38 104 M44 119 L29 124" stroke="#6b4423" stroke-width="5" stroke-linecap="round" />
+                  </g>
+                  <g>
+                    <path d="M142 138 L184 118 M170 125 L178 106 M174 123 L190 128" stroke="#6b4423" stroke-width="5" stroke-linecap="round" />
+                  </g>
+                  <circle cx="110" cy="192" r="46" fill="#fffdf9" stroke="#e8dcc9" stroke-width="2" />
+                  <circle cx="110" cy="136" r="34" fill="#fffdf9" stroke="#e8dcc9" stroke-width="2" />
+                  <circle cx="110" cy="128" r="4.2" fill="#d4af37" />
+                  <circle cx="110" cy="144" r="4.2" fill="#d4af37" />
+                  <circle cx="110" cy="176" r="4.5" fill="#d4af37" />
+                  <circle cx="110" cy="194" r="4.5" fill="#d4af37" />
+                  <g class="scarf-flutter">
+                    <path d="M124 108 L146 154 L132 160 L114 112 Z" fill="#9b1b30" />
+                    <path d="M132 154 L144 149" stroke="#f3dc98" stroke-width="3" stroke-linecap="round" />
+                  </g>
+                  <rect x="81" y="102" width="58" height="14" rx="7" fill="#a51c30" />
+                  <circle cx="110" cy="82" r="26" fill="#fffdf9" stroke="#e8dcc9" stroke-width="2" />
+                  <circle cx="96" cy="87" r="4.5" fill="#e58c8a" opacity="0.5" />
+                  <circle cx="124" cy="87" r="4.5" fill="#e58c8a" opacity="0.5" />
+                  <circle cx="101" cy="77" r="2.8" fill="#2b040c" />
+                  <circle cx="119" cy="77" r="2.8" fill="#2b040c" />
+                  <path d="M110 81 L130 85 L110 89 Z" fill="#d9772c" />
+                  <path d="M100 94 Q110 100 120 94" stroke="#2b040c" stroke-width="2" stroke-linecap="round" fill="none" />
+                  <rect x="80" y="55" width="60" height="7" rx="3.5" fill="#2b040c" />
+                  <rect x="90" y="24" width="40" height="33" rx="3" fill="#2b040c" />
+                  <rect x="90" y="45" width="40" height="7" fill="#d4af37" />
+                  <circle cx="124" cy="48" r="3.5" fill="#c41e3a" />
+                  <circle cx="128" cy="51" r="2.5" fill="#c41e3a" />
+                </svg>
+              </button>
+              <h3 class="character-name">Muñeco de Nieve</h3>
+              <p id="snowman-note" class="character-note">
+                Saluda al muñeco de nieve y hazlo brincar entre copos.
+              </p>
+              <p id="snowman-count" class="character-count hidden"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="winter-fade-bottom" aria-hidden="true"></div>
+      </section>
+
+      <!-- =====================================================
+           CAPÍTULO 02: RAMO DE FLORES 2D INTERACTIVO
+           ===================================================== -->
+      <section id="ramo-flores" class="flowers-section velvet-stage">
+        <div class="container">
+          <header class="section-header">
+            <p class="section-kicker section-kicker--light">Capítulo 02 · Jardín de Invierno</p>
+            <h2 class="section-title section-title--light">Un ramo que florece con tu toque</h2>
+            <p class="section-lead section-lead--light">
+              Desliza tu dedo o pasa el cursor sobre el lienzo para abrir en 2D las flores de nochebuena, rosas blancas y su listón dorado.
+            </p>
+          </header>
+
+          <div class="flowers-grid">
+            <div id="floral-photo-card" class="floral-photo-card">
+              <img
+                class="floral-photo-img"
+                src="/src/assets/images/botanical_poinsettia_gold_1798033259017.jpg"
+                alt="Flores de nochebuena rojas, rosas blancas y listón dorado"
+                referrerpolicy="no-referrer"
+              />
+              <div class="floral-photo-caption">
+                <p>“Para iluminar tus días como un ramo recién cortado en diciembre.”</p>
+              </div>
+            </div>
+
+            <div class="bouquet-panel">
+              <div class="bouquet-toolbar">
+                <div class="segmented" role="group" aria-label="Estilos de ramo">
+                  <button class="seg-btn is-active" type="button" data-bouquet="poinsettia">Nochebuena</button>
+                  <button class="seg-btn" type="button" data-bouquet="roses">Rosas de Invierno</button>
+                  <button class="seg-btn" type="button" data-bouquet="wreath">Corona</button>
+                </div>
+
+                <div class="bouquet-meta">
+                  <span id="bloom-percent">Floración · 24%</span>
+                  <button id="btn-bloom-replay" class="text-action-btn" type="button">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
+                    <span>Repetir</span>
+                  </button>
+                </div>
+              </div>
+
+              <div
+                id="bouquet-stage"
+                class="bouquet-stage"
+                role="button"
+                tabindex="0"
+                aria-label="Ramo interactivo de flores 2D. Toca o desliza para hacerlo florecer."
+              >
+                <canvas id="bouquet-canvas" class="bouquet-canvas"></canvas>
+                <p id="bouquet-hint" class="bouquet-hint">
+                  ✦ Toca o desliza sobre el ramo para abrir las flores
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           CAPÍTULO 03: CUATRO PRELUDIOS (UNO POR UNO)
+           ===================================================== -->
+      <section id="preludios" class="preludes-section">
+        <div class="container container--narrow">
+          <header class="section-header">
+            <p class="section-kicker section-kicker--dark">Capítulo 03 · Juegos Previos</p>
+            <h2 class="section-title section-title--dark">Cuatro pequeños preludios antes de la carta</h2>
+            <p class="section-lead section-lead--dark">
+              Cada detalle aparece uno por uno como una llave mágica hacia la caja de regalo final.
+            </p>
+          </header>
+
+          <nav id="steps-rail" class="steps-rail" aria-label="Progreso de preludios"></nav>
+
+          <div id="prelude-card" class="prelude-card"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           CAPÍTULO 04: LUCES LED, CAJA DE REGALO Y CARTA
+           ===================================================== -->
+      <section id="carta-regalo" class="gift-section velvet-stage">
+        <div class="gift-ambient-glow" aria-hidden="true"></div>
+
+        <div class="container container--narrow">
+          <header class="section-header">
+            <p class="section-kicker section-kicker--light">Gran Final · Tu Regalo</p>
+            <h2 class="section-title gold-foil-text">La caja de regalo y tu carta</h2>
+            <p class="section-lead section-lead--light">
+              Rodeada de luces navideñas parpadeantes, guarda un mensaje especial y una lluvia de fuegos artificiales al abrirla.
+            </p>
+          </header>
+
+          <div class="led-frame-wrap">
+            <!-- Cadena de luces LED alrededor de la caja y la carta -->
+            <div id="led-border" class="led-border" aria-hidden="true">
+              <div class="led-wire"></div>
+              <div id="led-top" class="led-strand-h led-strand-top"></div>
+              <div id="led-bottom" class="led-strand-h led-strand-bottom"></div>
+              <div id="led-left" class="led-strand-v led-strand-left"></div>
+              <div id="led-right" class="led-strand-v led-strand-right"></div>
+            </div>
+
+            <div class="led-inner">
+              <div class="led-controls">
+                <p class="led-controls-label">Luces LED navideñas</p>
+                <div class="segmented led-seg" role="group" aria-label="Modo de luces LED">
+                  <button class="seg-btn is-active" type="button" data-led="twinkle">Parpadeo</button>
+                  <button class="seg-btn" type="button" data-led="chase">Cascada</button>
+                  <button class="seg-btn" type="button" data-led="steady">Cálida</button>
+                </div>
+              </div>
+
+              <!-- Vista: Caja de Regalo -->
+              <div id="gift-stage" class="gift-box-stage">
+                <button id="btn-gift-box" class="gift-box-btn" type="button" aria-label="Caja de regalo navideña">
+                  <div class="gift-glow-floor" aria-hidden="true"></div>
+                  <div class="gift-scale">
+                    <div id="gift-lid-wrap" class="gift-lid-wrap">
+                      <svg class="gift-bow" width="118" height="44" viewBox="0 0 118 44">
+                        <path d="M59 34 C42 6, 8 4, 18 28 C23 40, 48 38, 59 34 Z" fill="#f6e09c" stroke="#c89b2c" stroke-width="1.5" />
+                        <path d="M59 34 C76 6, 110 4, 100 28 C95 40, 70 38, 59 34 Z" fill="#f6e09c" stroke="#c89b2c" stroke-width="1.5" />
+                        <circle cx="59" cy="32" r="9" fill="#d4af37" stroke="#fffdf9" stroke-width="1.5" />
+                      </svg>
+                      <div class="gift-lid">
+                        <div class="gift-ribbon-v"></div>
+                      </div>
+                    </div>
+                    <div class="gift-base">
+                      <div class="gift-ribbon-v"></div>
+                      <div class="gift-ribbon-h"></div>
+                      <div id="gift-seal" class="gift-seal"></div>
+                    </div>
+                  </div>
+                </button>
+
+                <div id="gift-locked-copy">
+                  <h3 class="gift-heading">El sello se abre al completar los 4 preludios</h3>
+                  <p id="gift-progress-text" class="gift-sub gift-sub--muted">
+                    Llevas 0 de 4 juegos previos completados.
+                  </p>
+                  <div class="btn-row">
+                    <button id="btn-go-preludes" class="btn-outline-gold" type="button">
+                      Completar preludios
+                    </button>
+                    <button id="btn-unlock-direct" class="link-gold-subtle" type="button">
+                      Abrir caja de todos modos
+                    </button>
+                  </div>
+                </div>
+
+                <div id="gift-unlocked-copy" class="hidden">
+                  <h3 id="gift-recipient-title" class="gift-heading">Para: Mi persona favorita</h3>
+                  <p class="gift-sub">
+                    Haz clic en la caja de regalo para desatar el listón, encender los fuegos artificiales y desplegar tu carta.
+                  </p>
+                  <div class="btn-row">
+                    <button id="btn-open-gift" class="btn-gold" type="button">
+                      <span>Abrir mi regalo</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Vista: Carta Desplegada -->
+              <div id="letter-stage" class="letter-stage hidden">
+                <article class="letter-paper">
+                  <div class="letter-inner-frame"></div>
+                  <svg class="letter-corner letter-corner--tl" viewBox="0 0 28 28" fill="none"><path d="M2 24 V6 Q2 2 6 2 H24" stroke="currentColor" stroke-width="1.2" /><circle cx="8" cy="8" r="1.6" fill="currentColor" /></svg>
+                  <svg class="letter-corner letter-corner--tr" viewBox="0 0 28 28" fill="none"><path d="M2 24 V6 Q2 2 6 2 H24" stroke="currentColor" stroke-width="1.2" /><circle cx="8" cy="8" r="1.6" fill="currentColor" /></svg>
+                  <svg class="letter-corner letter-corner--br" viewBox="0 0 28 28" fill="none"><path d="M2 24 V6 Q2 2 6 2 H24" stroke="currentColor" stroke-width="1.2" /><circle cx="8" cy="8" r="1.6" fill="currentColor" /></svg>
+                  <svg class="letter-corner letter-corner--bl" viewBox="0 0 28 28" fill="none"><path d="M2 24 V6 Q2 2 6 2 H24" stroke="currentColor" stroke-width="1.2" /><circle cx="8" cy="8" r="1.6" fill="currentColor" /></svg>
+
+                  <div class="letter-content">
+                    <div class="letter-header">
+                      <span>25 de Diciembre</span>
+                      <span id="letter-header-to">Para Mi persona favorita</span>
+                    </div>
+
+                    <h3 id="letter-greeting" class="letter-greeting"></h3>
+                    <div id="letter-body" class="letter-body"></div>
+
+                    <div class="letter-signoff">
+                      <p id="letter-closing" class="letter-closing"></p>
+                      <p id="letter-sender" class="letter-sender"></p>
+                      <div class="letter-wax-heart" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 21.35 10.55 20.03C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <div class="btn-row">
+                  <button id="btn-more-fireworks" class="btn-gold" type="button">
+                    <span>Más fuegos artificiales</span>
+                  </button>
+                  <button id="btn-edit-letter" class="btn-outline-gold" type="button">
+                    <span>Personalizar carta</span>
+                  </button>
+                  <button id="btn-close-box" class="text-action-btn" type="button">
+                    <span>Cerrar caja</span>
+                  </button>
+                </div>
+
+                <!-- Editor de carta personalizada -->
+                <form id="letter-form" class="letter-form hidden">
+                  <div class="form-head">
+                    <h4>Personalizar tu dedicatoria</h4>
+                    <button id="btn-cancel-edit" class="text-action-btn" type="button" aria-label="Cerrar editor">✕</button>
+                  </div>
+
+                  <div class="form-grid">
+                    <label class="form-field">
+                      Nombre de ella (destinataria)
+                      <input id="input-recipient" class="form-input" type="text" />
+                    </label>
+                    <label class="form-field">
+                      Tu firma (remitente)
+                      <input id="input-sender" class="form-input" type="text" />
+                    </label>
+                  </div>
+
+                  <label class="form-field">
+                    Saludo inicial
+                    <input id="input-greeting" class="form-input" type="text" />
+                  </label>
+
+                  <label class="form-field">
+                    Mensaje de la carta
+                    <textarea id="input-body" class="form-input" rows="5"></textarea>
+                  </label>
+
+                  <label class="form-field">
+                    Despedida
+                    <input id="input-closing" class="form-input" type="text" />
+                  </label>
+
+                  <div class="form-actions">
+                    <button id="btn-restore-letter" class="link-gold-subtle" type="button">
+                      Restaurar carta original
+                    </button>
+                    <button class="btn-gold" type="submit">Guardar carta</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-quote">Hecho con cariño para esta Navidad</p>
+      <p class="footer-date">25 de Diciembre</p>
+    </footer>
+
+    <script type="module" src="./script.js"></script>
   </body>
 </html>
