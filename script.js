@@ -1940,265 +1940,339 @@
   });
 
   /* -------------------------------------------------------------------
-   * 11. RULETA DE CITAS Y FRASCO DE DESEOS 2027
+   * 11. HOJA DE RUTA DE METAS PARA EL PRÓXIMO AÑO
    * ------------------------------------------------------------------- */
-  // Ruleta Dorada de la Próxima Cita
-  const DATE_PLANS = [
-    { label: 'Café y risas', desc: 'Dos cafés calientitos y horas hablando de todo sin mirar el reloj.' },
-    { label: 'Noche de pelis', desc: 'Manta, antojos y la película que tú quieras ver abrazados.' },
-    { label: 'Ver estrellas', desc: 'Un cielo despejado, buena música y mil sueños por compartir.' },
-    { label: 'Helado y paseo', desc: 'Caminar de la mano sin prisa y guardar fotos bonitas.' },
-    { label: 'Cena casera', desc: 'Cocinar algo delicioso juntos y brindar por nuestra primera Navidad.' },
-    { label: 'Sorpresa mía', desc: 'Déjalo en mis manos: solo ponte bonita y prepárate para sonreír.' },
+  const NEXT_YEAR = new Date().getFullYear() + 1;
+  const GOALS_STORAGE_KEY = 'navidad_contigo_roadmap_v2';
+  const SEASON_META = [
+    { id: 'inicio', title: 'I · Comienzos', months: 'Enero – Marzo' },
+    { id: 'crecer', title: 'II · Crecer juntos', months: 'Abril – Junio' },
+    { id: 'aventuras', title: 'III · Aventuras', months: 'Julio – Septiembre' },
+    { id: 'cierre', title: 'IV · Lo que construimos', months: 'Octubre – Diciembre' },
+  ];
+  const INITIAL_GOALS = [
+    {
+      id: 'r1',
+      season: 'inicio',
+      title: 'Descubrir un lugar nuevo cada mes',
+      desc: 'Una cafetería escondida, una librería o una esquina tranquila que todavía no conozcamos y que se vuelva nuestra.',
+    },
+    {
+      id: 'r2',
+      season: 'inicio',
+      title: 'Armar la banda sonora de los dos',
+      desc: 'Ir sumando en una lista cada canción que nos recuerde al otro para escucharla cuando queramos sonreír.',
+    },
+    {
+      id: 'r3',
+      season: 'crecer',
+      title: 'Aprender algo completamente nuevo contigo',
+      desc: 'Desde un plato difícil hasta bailar sin vergüenza en la sala: que sea nuestro pequeño proyecto compartido.',
+    },
+    {
+      id: 'r4',
+      season: 'crecer',
+      title: 'Regalarnos un domingo entero sin pantallas',
+      desc: 'Cero prisas, cero pendientes y cero reloj: solo conversación honesta, risas largas y calma juntos.',
+    },
+    {
+      id: 'r5',
+      season: 'crecer',
+      title: 'Celebrar cada triunfo tuyo en grande',
+      desc: 'Acompañarte en tus días difíciles y festejar cada meta personal que cumplas como si fuera fiesta nuestra.',
+    },
+    {
+      id: 'r6',
+      season: 'aventuras',
+      title: 'Escaparnos un fin de semana sin plan rígido',
+      desc: 'Elegir un destino cercano, llevar solo lo esencial y dejarnos sorprender por lo que aparezca en el camino.',
+    },
+    {
+      id: 'r7',
+      season: 'aventuras',
+      title: 'Ver un amanecer o atardecer inolvidable',
+      desc: 'No por la foto perfecta, sino por quedarnos en silencio sabiendo que no querríamos estar con nadie más.',
+    },
+    {
+      id: 'r8',
+      season: 'cierre',
+      title: 'Escribirnos una carta para abrir en diciembre',
+      desc: 'Guardar hoy en papel lo que sentimos y descubrir al final del año cuánto más bonito creció lo nuestro.',
+    },
+    {
+      id: 'r9',
+      season: 'cierre',
+      title: 'Volver a leer esta página la próxima Navidad',
+      desc: 'Sentarnos juntos con las luces encendidas y contar cuántas de estas promesas ya se convirtieron en recuerdos.',
+    },
   ];
 
-  const wheelCanvas = document.getElementById('date-wheel-canvas');
-  const wheelCtx = wheelCanvas.getContext('2d');
-  const wheelSpinBtn = document.getElementById('btn-spin-wheel');
-  const wheelResultTitle = document.getElementById('wheel-result-title');
-  const wheelResultDesc = document.getElementById('wheel-result-desc');
-  let wheelAngle = 0;
-  let wheelSpinning = false;
-  let lastTickSeg = -1;
+  const goalsYearLabel = document.getElementById('goals-year-label');
+  const goalsLedgerEl = document.getElementById('goals-ledger');
+  const goalsCounterEl = document.getElementById('goals-counter');
+  const goalsProgressFillEl = document.getElementById('goals-progress-fill');
+  const btnGoalsToggleAll = document.getElementById('btn-goals-toggle-done');
+  const goalSeasonTabs = document.querySelectorAll('#goals-season-tabs .roadmap-tab');
+  const goalFormEl = document.getElementById('goal-form');
+  const goalInputEl = document.getElementById('goal-input');
+  const goalFeedbackEl = document.getElementById('goal-feedback');
 
-  function drawWheel(angle) {
-    const size = wheelCanvas.width;
-    const cx = size / 2;
-    const cy = size / 2;
-    const r = cx - 10;
-    const count = DATE_PLANS.length;
-    const arc = (Math.PI * 2) / count;
+  let activeSeasonFilter = 'all';
 
-    wheelCtx.clearRect(0, 0, size, size);
+  if (goalsYearLabel) goalsYearLabel.textContent = String(NEXT_YEAR);
 
-    // Outer gold ring
-    wheelCtx.beginPath();
-    wheelCtx.arc(cx, cy, r + 5, 0, Math.PI * 2);
-    wheelCtx.strokeStyle = '#d4af37';
-    wheelCtx.lineWidth = 4;
-    wheelCtx.stroke();
+  function loadGoalsState() {
+    const fallback = { checkedIds: [], customGoals: [] };
+    try {
+      const raw = window.localStorage.getItem(GOALS_STORAGE_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return {
+        checkedIds: Array.isArray(parsed.checkedIds) ? parsed.checkedIds.filter((id) => typeof id === 'string') : [],
+        customGoals: Array.isArray(parsed.customGoals)
+          ? parsed.customGoals
+              .filter((g) => g && typeof g.id === 'string' && typeof g.title === 'string')
+              .slice(0, 12)
+          : [],
+      };
+    } catch {
+      return fallback;
+    }
+  }
 
-    DATE_PLANS.forEach((plan, i) => {
-      const start = angle + i * arc;
-      const end = start + arc;
+  let goalsState = loadGoalsState();
 
-      wheelCtx.beginPath();
-      wheelCtx.moveTo(cx, cy);
-      wheelCtx.arc(cx, cy, r, start, end);
-      wheelCtx.closePath();
-      wheelCtx.fillStyle = i % 2 === 0 ? '#7c1526' : '#c9a134';
-      wheelCtx.fill();
-      wheelCtx.strokeStyle = '#fffdf9';
-      wheelCtx.lineWidth = 1.5;
-      wheelCtx.stroke();
+  function saveGoalsState() {
+    try {
+      window.localStorage.setItem(GOALS_STORAGE_KEY, JSON.stringify(goalsState));
+    } catch {
+      // Sin acceso a localStorage
+    }
+  }
 
-      wheelCtx.save();
-      wheelCtx.translate(cx, cy);
-      wheelCtx.rotate(start + arc / 2);
-      wheelCtx.textAlign = 'right';
-      wheelCtx.textBaseline = 'middle';
-      wheelCtx.fillStyle = i % 2 === 0 ? '#fffdf9' : '#2a040c';
-      wheelCtx.font = '600 13px "Plus Jakarta Sans", system-ui, sans-serif';
-      wheelCtx.fillText(plan.label, r - 18, 0);
-      wheelCtx.restore();
+  function getAllGoals() {
+    return [
+      ...INITIAL_GOALS.map((g) => ({ ...g, isCustom: false })),
+      ...goalsState.customGoals.map((g) => ({
+        ...g,
+        season: g.season || 'cierre',
+        desc: g.desc || `Una promesa que añadiste para vivir juntos en ${NEXT_YEAR}.`,
+        isCustom: true,
+      })),
+    ];
+  }
+
+  function createGoalRow(goal, numberLabel, isChecked, onToggle, onRemove) {
+    const row = document.createElement('article');
+    row.className = 'roadmap-row' + (isChecked ? ' is-sealed' : '');
+    row.setAttribute('role', 'listitem');
+
+    const num = document.createElement('span');
+    num.className = 'roadmap-num';
+    num.textContent = numberLabel;
+
+    const content = document.createElement('div');
+    content.className = 'roadmap-content';
+
+    const title = document.createElement('h4');
+    title.className = 'roadmap-item-title';
+    title.textContent = goal.title;
+    content.appendChild(title);
+
+    const desc = document.createElement('p');
+    desc.className = 'roadmap-item-desc';
+    desc.textContent = goal.desc;
+    content.appendChild(desc);
+
+    if (goal.isCustom) {
+      const note = document.createElement('p');
+      note.className = 'roadmap-item-note';
+      note.textContent = 'Promesa añadida por ti';
+      content.appendChild(note);
+    }
+
+    const controls = document.createElement('div');
+    controls.className = 'roadmap-controls';
+
+    const sealBtn = document.createElement('button');
+    sealBtn.type = 'button';
+    sealBtn.className = 'roadmap-seal-btn';
+    sealBtn.setAttribute('aria-pressed', String(isChecked));
+
+    const ring = document.createElement('span');
+    ring.className = 'roadmap-seal-ring';
+    ring.setAttribute('aria-hidden', 'true');
+    ring.textContent = isChecked ? '✓' : '✦';
+
+    const label = document.createElement('span');
+    label.textContent = isChecked ? 'Sellada' : 'Sellar';
+
+    sealBtn.appendChild(ring);
+    sealBtn.appendChild(label);
+    sealBtn.addEventListener('click', onToggle);
+    controls.appendChild(sealBtn);
+
+    if (goal.isCustom && onRemove) {
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'roadmap-remove-btn';
+      removeBtn.setAttribute('aria-label', `Eliminar meta: ${goal.title}`);
+      removeBtn.textContent = '×';
+      removeBtn.addEventListener('click', onRemove);
+      controls.appendChild(removeBtn);
+    }
+
+    row.appendChild(num);
+    row.appendChild(content);
+    row.appendChild(controls);
+    return row;
+  }
+
+  function renderGoals() {
+    if (!goalsLedgerEl) return;
+    const allGoals = getAllGoals();
+    const checkedSet = new Set(goalsState.checkedIds);
+    const doneCount = allGoals.filter((g) => checkedSet.has(g.id)).length;
+    const total = allGoals.length;
+    const allDone = total > 0 && doneCount === total;
+
+    if (goalsCounterEl) {
+      goalsCounterEl.textContent = allDone
+        ? `¡Las ${total} promesas selladas para ${NEXT_YEAR}!`
+        : `${doneCount} de ${total} promesas selladas`;
+    }
+    if (goalsProgressFillEl) {
+      goalsProgressFillEl.style.width = total > 0 ? `${(doneCount / total) * 100}%` : '0%';
+    }
+    if (btnGoalsToggleAll) {
+      btnGoalsToggleAll.textContent = allDone ? 'Quitar sellos' : 'Sellar todas';
+    }
+
+    goalsLedgerEl.innerHTML = '';
+
+    const indexMap = new Map();
+    allGoals.forEach((g, idx) => indexMap.set(g.id, idx + 1));
+
+    const seasonsToRender =
+      activeSeasonFilter === 'all'
+        ? SEASON_META
+        : SEASON_META.filter((s) => s.id === activeSeasonFilter);
+
+    let renderedAny = false;
+
+    seasonsToRender.forEach((season) => {
+      const items = allGoals.filter((g) => g.season === season.id);
+      if (items.length === 0) return;
+      renderedAny = true;
+
+      const heading = document.createElement('div');
+      heading.className = 'roadmap-season-heading';
+      const st = document.createElement('h3');
+      st.className = 'roadmap-season-title';
+      st.textContent = season.title;
+      const sm = document.createElement('span');
+      sm.className = 'roadmap-season-months';
+      sm.textContent = season.months;
+      heading.appendChild(st);
+      heading.appendChild(sm);
+      goalsLedgerEl.appendChild(heading);
+
+      items.forEach((goal) => {
+        const globalNum = indexMap.get(goal.id) || 1;
+        const isChecked = checkedSet.has(goal.id);
+        const row = createGoalRow(
+          goal,
+          String(globalNum).padStart(2, '0'),
+          isChecked,
+          () => {
+            const wasAllDone = getAllGoals().every((g) => goalsState.checkedIds.includes(g.id));
+            if (goalsState.checkedIds.includes(goal.id)) {
+              goalsState.checkedIds = goalsState.checkedIds.filter((id) => id !== goal.id);
+            } else {
+              goalsState.checkedIds.push(goal.id);
+              sound.flower(Math.min(1, globalNum / total));
+            }
+            saveGoalsState();
+            renderGoals();
+            const nowAllDone = getAllGoals().every((g) => goalsState.checkedIds.includes(g.id));
+            if (!wasAllDone && nowAllDone && !prefersReduced) {
+              sound.chime([523.25, 659.25, 783.99, 1046.5], 0.08, 0.16);
+              launchFireworksShow(3);
+            }
+          },
+          () => {
+            goalsState.customGoals = goalsState.customGoals.filter((g) => g.id !== goal.id);
+            goalsState.checkedIds = goalsState.checkedIds.filter((id) => id !== goal.id);
+            saveGoalsState();
+            renderGoals();
+          }
+        );
+        goalsLedgerEl.appendChild(row);
+      });
     });
 
-    // Center gold medallion
-    wheelCtx.beginPath();
-    wheelCtx.arc(cx, cy, 24, 0, Math.PI * 2);
-    wheelCtx.fillStyle = '#2a040c';
-    wheelCtx.fill();
-    wheelCtx.strokeStyle = '#f3dc98';
-    wheelCtx.lineWidth = 3;
-    wheelCtx.stroke();
-    wheelCtx.fillStyle = '#f3dc98';
-    wheelCtx.textAlign = 'center';
-    wheelCtx.textBaseline = 'middle';
-    wheelCtx.font = '16px Georgia, serif';
-    wheelCtx.fillText('✦', cx, cy + 1);
+    if (!renderedAny) {
+      const empty = document.createElement('p');
+      empty.className = 'roadmap-empty';
+      empty.textContent = 'Todavía no hay metas en esta estación. ¡Añade la primera abajo!';
+      goalsLedgerEl.appendChild(empty);
+    }
   }
 
-  function getWheelWinner(angle) {
-    const count = DATE_PLANS.length;
-    const arc = (Math.PI * 2) / count;
-    // Pointer is at -PI/2 (top)
-    const normalized = ((-Math.PI / 2 - angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-    return Math.floor(normalized / arc) % count;
-  }
+  goalSeasonTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      activeSeasonFilter = tab.getAttribute('data-season') || 'all';
+      goalSeasonTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      renderGoals();
+    });
+  });
 
-  wheelSpinBtn.addEventListener('click', () => {
-    if (wheelSpinning) return;
-    wheelSpinning = true;
-    wheelSpinBtn.disabled = true;
-    wheelResultTitle.textContent = 'Girando…';
-    wheelResultDesc.textContent = 'El destino está eligiendo nuestra próxima cita.';
-
-    const startAngle = wheelAngle;
-    const extraTurns = 4 + Math.random() * 2.5;
-    const targetAngle = startAngle + extraTurns * Math.PI * 2 + Math.random() * Math.PI * 2;
-    const duration = prefersReduced ? 400 : 3400;
-    const startTime = performance.now();
-
-    function frame(now) {
-      const t = Math.min(1, (now - startTime) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      wheelAngle = startAngle + (targetAngle - startAngle) * eased;
-      drawWheel(wheelAngle);
-
-      const seg = getWheelWinner(wheelAngle);
-      if (seg !== lastTickSeg && t < 0.96) {
-        lastTickSeg = seg;
-        if (sound.enabled) {
-          const ctx = sound.ensure();
-          if (ctx) sound.tone(1100, ctx.currentTime, 0.04, 0.05);
-        }
-      }
-
-      if (t < 1) {
-        window.requestAnimationFrame(frame);
+  if (btnGoalsToggleAll) {
+    btnGoalsToggleAll.addEventListener('click', () => {
+      const allGoals = getAllGoals();
+      const allDone = allGoals.length > 0 && allGoals.every((g) => goalsState.checkedIds.includes(g.id));
+      if (allDone) {
+        goalsState.checkedIds = [];
       } else {
-        wheelSpinning = false;
-        wheelSpinBtn.disabled = false;
-        const winner = DATE_PLANS[getWheelWinner(wheelAngle)];
-        wheelResultTitle.textContent = winner.label;
-        wheelResultDesc.textContent = winner.desc;
-        const audioCtx = sound.ensure();
-        if (audioCtx) {
-          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-            sound.tone(f, audioCtx.currentTime + idx * 0.075, 0.5, 0.14);
-          });
-        }
+        goalsState.checkedIds = allGoals.map((g) => g.id);
+        sound.chime([523.25, 659.25, 783.99, 1046.5], 0.07, 0.15);
         if (!prefersReduced) launchFireworksShow(2);
       }
-    }
-
-    window.requestAnimationFrame(frame);
-  });
-
-  // Frasco de Deseos 2027 (localStorage)
-  const WISHES_KEY = 'navidad_contigo_wishes_v1';
-  const DEFAULT_WISHES = [
-    { id: 'w1', text: 'Celebrar muchas más Navidades juntos', done: false },
-    { id: 'w2', text: 'Tener nuestra primera cita bajo las estrellas', done: false },
-  ];
-
-  function loadWishes() {
-    try {
-      const raw = window.localStorage.getItem(WISHES_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed.slice(0, 30);
-      }
-    } catch {
-      // Sin acceso a localStorage
-    }
-    return DEFAULT_WISHES.map((w) => ({ ...w }));
-  }
-
-  let wishes = loadWishes();
-  const wishForm = document.getElementById('wish-form');
-  const wishInput = document.getElementById('wish-input');
-  const wishListEl = document.getElementById('wish-list');
-  const wishCountEl = document.getElementById('wish-count');
-
-  function saveWishes() {
-    try {
-      window.localStorage.setItem(WISHES_KEY, JSON.stringify(wishes));
-    } catch {
-      // Sin acceso a localStorage
-    }
-  }
-
-  function addWish(text) {
-    const clean = String(text || '').trim().slice(0, 140);
-    if (!clean) return;
-    wishes.unshift({ id: `w_${Date.now()}_${Math.random().toString(16).slice(2, 6)}`, text: clean, done: false });
-    if (wishes.length > 30) wishes = wishes.slice(0, 30);
-    saveWishes();
-    renderWishes();
-    const audioCtx = sound.ensure();
-    if (audioCtx) sound.tone(783.99, audioCtx.currentTime, 0.45, 0.12);
-  }
-
-  function renderWishes() {
-    wishListEl.innerHTML = '';
-    const doneCount = wishes.filter((w) => w.done).length;
-    wishCountEl.textContent =
-      wishes.length === 1
-        ? `1 deseo guardado · ${doneCount} cumplido`
-        : `${wishes.length} deseos guardados · ${doneCount} cumplidos`;
-
-    if (wishes.length === 0) {
-      const empty = document.createElement('li');
-      empty.className = 'wish-empty';
-      empty.textContent = 'Aún no hay deseos aquí. ¡Escribe el primero para 2027!';
-      wishListEl.appendChild(empty);
-      return;
-    }
-
-    wishes.forEach((w) => {
-      const li = document.createElement('li');
-      li.className = 'wish-item' + (w.done ? ' is-done' : '');
-
-      const toggle = document.createElement('button');
-      toggle.type = 'button';
-      toggle.className = 'wish-toggle';
-      toggle.setAttribute('aria-pressed', String(w.done));
-
-      const check = document.createElement('span');
-      check.className = 'wish-check';
-      check.setAttribute('aria-hidden', 'true');
-      check.textContent = w.done ? '✓' : '';
-
-      const txt = document.createElement('span');
-      txt.className = 'wish-text';
-      txt.textContent = w.text;
-
-      toggle.appendChild(check);
-      toggle.appendChild(txt);
-      toggle.addEventListener('click', () => {
-        w.done = !w.done;
-        saveWishes();
-        renderWishes();
-        if (w.done) {
-          const audioCtx = sound.ensure();
-          if (audioCtx) sound.tone(1046.5, audioCtx.currentTime, 0.4, 0.12);
-        }
-      });
-
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'wish-remove';
-      remove.setAttribute('aria-label', `Eliminar deseo: ${w.text}`);
-      remove.textContent = '×';
-      remove.addEventListener('click', () => {
-        wishes = wishes.filter((item) => item.id !== w.id);
-        saveWishes();
-        renderWishes();
-      });
-
-      li.appendChild(toggle);
-      li.appendChild(remove);
-      wishListEl.appendChild(li);
+      saveGoalsState();
+      renderGoals();
     });
   }
 
-  wishForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    addWish(wishInput.value);
-    wishInput.value = '';
-  });
-
-  document.querySelectorAll('.wish-chip').forEach((chip) => {
-    chip.addEventListener('click', () => addWish(chip.getAttribute('data-wish')));
-  });
+  if (goalFormEl && goalInputEl) {
+    goalFormEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const clean = goalInputEl.value.trim().slice(0, 120);
+      if (!clean) return;
+      if (goalsState.customGoals.length >= 12) {
+        if (goalFeedbackEl) goalFeedbackEl.textContent = 'Ya añadiste 12 promesas propias. Quita una si quieres escribir otra.';
+        return;
+      }
+      const targetSeason = activeSeasonFilter === 'all' ? 'cierre' : activeSeasonFilter;
+      const newId = `mc_${Date.now()}_${Math.random().toString(16).slice(2, 6)}`;
+      goalsState.customGoals.push({ id: newId, title: clean, season: targetSeason });
+      goalsState.checkedIds.push(newId);
+      saveGoalsState();
+      goalInputEl.value = '';
+      if (goalFeedbackEl) goalFeedbackEl.textContent = `¡Promesa añadida y sellada en nuestro mapa de ${NEXT_YEAR}!`;
+      sound.chime([587.33, 739.99, 880], 0.06, 0.14);
+      renderGoals();
+    });
+  }
 
   // Inicialización
   setBloomUI();
   renderActiveReason();
   renderReasonsGrid();
-  drawWheel(wheelAngle);
-  renderWishes();
+  renderGoals();
   renderStepsRail();
   renderPreludeCard();
   renderLetterText();

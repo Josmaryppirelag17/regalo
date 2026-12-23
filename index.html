@@ -294,12 +294,6 @@
 
           <div class="flowers-grid">
             <div id="floral-photo-card" class="floral-photo-card">
-              <img
-                class="floral-photo-img"
-                src="/src/assets/images/botanical_poinsettia_gold_1798033259017.jpg"
-                alt="Flores de nochebuena rojas, rosas blancas y listón dorado"
-                referrerpolicy="no-referrer"
-              />
               <div class="floral-photo-caption">
                 <p>“Para iluminar tus días como un ramo recién cortado en diciembre.”</p>
               </div>
@@ -349,7 +343,7 @@
         <div class="container container--narrow">
           <header class="section-header">
             <p class="section-kicker section-kicker--dark">Capítulo 03 · 20 Razones</p>
-            <h2 class="section-title section-title--dark">Veinte razones por las que me enamoré de ti</h2>
+            <h2 class="section-title section-title--dark">Veinte razones por las que me estoy enamorando de ti</h2>
             <p class="section-lead section-lead--dark">
               Cada una guarda un pedacito de lo que haces sentir en mi vida desde que llegaste.
             </p>
@@ -385,76 +379,63 @@
       </section>
 
       <!-- =====================================================
-           CAPÍTULO 04: RULETA Y DESEOS 2027
+           CAPÍTULO 04: MAPA DE METAS PARA EL PRÓXIMO AÑO
            ===================================================== -->
-      <section id="melodia-y-deseos" class="playroom-section velvet-stage">
-        <div class="container">
+      <section id="metas-anio-nuevo" class="roadmap-section velvet-stage">
+        <div class="container container--narrow">
           <header class="section-header">
-            <p class="section-kicker section-kicker--light">Capítulo 04 · Citas y Deseos</p>
-            <h2 class="section-title section-title--light">Juega y sueña conmigo</h2>
+            <p class="section-kicker section-kicker--light">Capítulo 04 · Nuestro Año</p>
+            <h2 class="section-title gold-foil-text">Hoja de ruta para nuestro <span id="goals-year-label">2027</span></h2>
             <p class="section-lead section-lead--light">
-              Nuestra ruleta de próximas citas y un frasco para guardar los planes que viviremos juntos.
+              No es solo una lista: son los instantes que quiero vivir contigo, estación por estación. Toca el sello de cada uno para sellarlo como promesa.
             </p>
           </header>
 
-          <!-- Ruleta de la Próxima Cita + Cápsula de Deseos -->
-          <div class="playroom-split">
-            <!-- Ruleta Dorada -->
-            <div class="wheel-panel">
-              <p class="section-kicker section-kicker--light">Destino de hoy</p>
-              <h3 class="musicbox-title">Ruleta de nuestra próxima cita</h3>
-              <p class="musicbox-sub">
-                Gira la ruleta y guardaremos el plan que nos toque para vivirlo juntos.
-              </p>
-
-              <div class="wheel-stage">
-                <div class="wheel-pointer" aria-hidden="true"></div>
-                <canvas id="date-wheel-canvas" class="date-wheel-canvas" width="320" height="320" aria-label="Ruleta de ideas para nuestra próxima cita"></canvas>
-              </div>
-
-              <button id="btn-spin-wheel" class="btn-gold wheel-spin-btn" type="button">
-                <span>Girar ruleta</span>
-              </button>
-
-              <div id="wheel-result" class="wheel-result" role="status" aria-live="polite">
-                <p class="wheel-result-label">Plan elegido</p>
-                <p id="wheel-result-title" class="wheel-result-title">Gira para descubrirlo</p>
-                <p id="wheel-result-desc" class="wheel-result-desc">Seis planes hechos para reír, abrazarnos y crear recuerdos nuevos.</p>
-              </div>
+          <div class="roadmap-nav-wrap">
+            <div id="goals-season-tabs" class="roadmap-tabs" role="tablist" aria-label="Filtrar metas por momento del año">
+              <button class="roadmap-tab is-active" type="button" role="tab" aria-selected="true" data-season="all">Todo el año</button>
+              <button class="roadmap-tab" type="button" role="tab" aria-selected="false" data-season="inicio">Comienzos</button>
+              <button class="roadmap-tab" type="button" role="tab" aria-selected="false" data-season="crecer">Crecer</button>
+              <button class="roadmap-tab" type="button" role="tab" aria-selected="false" data-season="aventuras">Aventuras</button>
+              <button class="roadmap-tab" type="button" role="tab" aria-selected="false" data-season="cierre">Diciembre</button>
             </div>
 
-            <!-- Cápsula de Deseos 2027 -->
-            <div class="wishes-panel">
-              <p class="section-kicker section-kicker--light">Para nuestro próximo año</p>
-              <h3 class="musicbox-title">Frasco de deseos juntos</h3>
-              <p class="musicbox-sub">
-                Escribe algo que te haría ilusión hacer conmigo en 2027. Queda guardado aquí en tu dispositivo.
-              </p>
+            <div class="roadmap-meta-row">
+              <p id="goals-counter" class="roadmap-counter">0 de 9 promesas selladas</p>
+              <button id="btn-goals-toggle-done" class="roadmap-action-link" type="button">
+                Sellar todas
+              </button>
+            </div>
 
-              <form id="wish-form" class="wish-form">
-                <label class="sr-only" for="wish-input">Escribe un deseo</label>
-                <input
-                  id="wish-input"
-                  class="form-input wish-input"
-                  type="text"
-                  placeholder="Ej. Ver el atardecer en la playa contigo"
-                  maxlength="140"
-                />
-                <button class="btn-gold wish-add-btn" type="submit">
-                  <span>Guardar</span>
-                </button>
-              </form>
-
-              <div class="wish-suggestions" role="group" aria-label="Ideas rápidas de deseos">
-                <button class="wish-chip" type="button" data-wish="Un viaje juntos a la montaña">+ Viaje a la montaña</button>
-                <button class="wish-chip" type="button" data-wish="Cocinar un postre desde cero">+ Cocinar juntos</button>
-                <button class="wish-chip" type="button" data-wish="Una sesión de fotos navideñas">+ Fotos juntos</button>
-              </div>
-
-              <p id="wish-count" class="wish-count">0 deseos guardados</p>
-              <ul id="wish-list" class="wish-list"></ul>
+            <div class="roadmap-thread" aria-hidden="true">
+              <div id="goals-progress-fill" class="roadmap-thread-fill"></div>
             </div>
           </div>
+
+          <div id="goals-ledger" class="roadmap-ledger" role="list"></div>
+
+          <form id="goal-form" class="roadmap-add" autocomplete="off">
+            <div class="roadmap-add-head">
+              <span class="roadmap-add-num" aria-hidden="true">+</span>
+              <div>
+                <h3 class="roadmap-add-title">Deja tu propia promesa en el mapa</h3>
+                <p class="roadmap-add-sub">Algo que quieras descubrir, aprender o vivir conmigo el próximo año.</p>
+              </div>
+            </div>
+            <div class="roadmap-add-row">
+              <label for="goal-input" class="sr-only">Escribe una meta para compartir el próximo año</label>
+              <input
+                id="goal-input"
+                class="roadmap-underline-input"
+                type="text"
+                maxlength="120"
+                placeholder="Escribe tu meta aquí…"
+                required
+              />
+              <button class="roadmap-add-btn" type="submit">Añadir al mapa</button>
+            </div>
+            <p id="goal-feedback" class="roadmap-feedback" aria-live="polite"></p>
+          </form>
         </div>
       </section>
 

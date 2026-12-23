@@ -2398,269 +2398,408 @@ h3 {
 }
 
 /* =====================================================
- * CAPÍTULO 04: RULETA Y DESEOS 2027
+ * CAPÍTULO 04: HOJA DE RUTA DE METAS (LEDGER EDITORIAL)
  * ===================================================== */
-.playroom-section {
+.roadmap-section {
   position: relative;
   z-index: 10;
-  padding: 5.5rem 0;
+  padding: 5rem 0;
 }
 
-.musicbox-title {
-  margin-top: 0.35rem;
+.roadmap-nav-wrap {
+  margin-top: 2.75rem;
+}
+
+.roadmap-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.25rem;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+  padding-bottom: 0.75rem;
+}
+
+.roadmap-tab {
+  position: relative;
+  border: 0;
+  background: transparent;
+  padding: 0.45rem 0.15rem;
+  min-height: 40px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: rgba(248, 242, 231, 0.65);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+
+.roadmap-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.78rem;
+  height: 2px;
+  background: var(--champagne);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.roadmap-tab:hover {
+  color: var(--ivory);
+}
+
+.roadmap-tab.is-active {
+  color: var(--champagne);
+}
+
+.roadmap-tab.is-active::after {
+  transform: scaleX(1);
+}
+
+.roadmap-meta-row {
+  margin-top: 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.roadmap-counter {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(243, 220, 152, 0.92);
+  font-variant-numeric: tabular-nums;
+}
+
+.roadmap-action-link {
+  border: 0;
+  border-bottom: 1px solid rgba(243, 220, 152, 0.45);
+  background: transparent;
+  padding: 0.2rem 0 0.12rem;
+  min-height: 36px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: rgba(248, 242, 231, 0.85);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.roadmap-action-link:hover {
+  color: var(--champagne);
+  border-color: var(--champagne);
+}
+
+.roadmap-thread {
+  margin-top: 0.65rem;
+  height: 2px;
+  width: 100%;
+  background: rgba(243, 220, 152, 0.14);
+  overflow: hidden;
+}
+
+.roadmap-thread-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--gold-deep), var(--champagne));
+  transition: width 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.roadmap-ledger {
+  margin-top: 0.5rem;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+.roadmap-season-heading {
+  padding: 2rem 0 0.65rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.34);
+}
+
+.roadmap-season-title {
+  font-family: var(--font-editorial);
+  font-size: 1.3rem;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--champagne);
+}
+
+.roadmap-season-months {
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  color: rgba(248, 242, 231, 0.62);
+  white-space: nowrap;
+}
+
+.roadmap-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.85rem 1rem;
+  align-items: start;
+  padding: 1.45rem 0.25rem;
+  border-top: 1px solid rgba(212, 175, 55, 0.16);
+  transition: background-color 180ms ease;
+}
+
+.roadmap-row:first-of-type {
+  border-top: 0;
+}
+
+.roadmap-row.is-sealed {
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.08), rgba(212, 175, 55, 0.02));
+}
+
+.roadmap-num {
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: rgba(212, 175, 55, 0.82);
+  font-variant-numeric: tabular-nums;
+  padding-top: 0.1rem;
+}
+
+.roadmap-row.is-sealed .roadmap-num {
+  color: var(--champagne);
+}
+
+.roadmap-content {
+  min-width: 0;
+}
+
+.roadmap-item-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.12rem, 2.2vw, 1.32rem);
+  font-weight: 500;
+  line-height: 1.28;
+  color: var(--ivory);
+}
+
+.roadmap-item-desc {
+  margin-top: 0.35rem;
+  max-width: 40rem;
+  font-family: var(--font-editorial);
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: rgba(248, 242, 231, 0.82);
+}
+
+.roadmap-item-note {
+  margin-top: 0.45rem;
+  font-size: 0.75rem;
+  color: rgba(243, 220, 152, 0.78);
+}
+
+.roadmap-controls {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.25rem;
+}
+
+.roadmap-seal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0.35rem 0.9rem 0.35rem 0.45rem;
+  border: 1px solid rgba(212, 175, 55, 0.38);
+  background: transparent;
+  color: rgba(248, 242, 231, 0.9);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, transform 140ms ease;
+}
+
+.roadmap-seal-btn:hover {
+  border-color: var(--champagne);
+  color: var(--champagne);
+}
+
+.roadmap-seal-btn:active {
+  transform: scale(0.97);
+}
+
+.roadmap-row.is-sealed .roadmap-seal-btn {
+  border-color: var(--champagne);
+  background: var(--gold);
+  color: #230309;
+  font-weight: 600;
+}
+
+.roadmap-seal-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.roadmap-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  color: rgba(248, 242, 231, 0.52);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.roadmap-remove-btn:hover {
+  color: #ffb3c0;
+}
+
+.roadmap-empty {
+  padding: 2.5rem 0;
+  text-align: center;
+  font-family: var(--font-editorial);
+  font-size: 1.15rem;
+  font-style: italic;
+  color: rgba(248, 242, 231, 0.72);
+}
+
+.roadmap-add {
+  margin-top: 2.5rem;
+  padding-top: 0.5rem;
+}
+
+.roadmap-add-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.roadmap-add-num {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  line-height: 1.05;
+  color: var(--gold);
+}
+
+.roadmap-add-title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
   font-weight: 500;
   color: var(--ivory);
 }
 
-.musicbox-sub {
-  margin-top: 0.45rem;
-  font-size: 0.88rem;
-  line-height: 1.55;
-  color: rgba(248, 242, 231, 0.8);
-}
-
-/* Split: Ruleta + Frasco de Deseos */
-.playroom-split {
-  margin-top: 2.5rem;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
-  align-items: stretch;
-}
-
-.wheel-panel,
-.wishes-panel {
-  border: 1px solid rgba(212, 175, 55, 0.36);
-  background: rgba(29, 3, 8, 0.72);
-  padding: 2rem 1.35rem;
-  display: flex;
-  flex-direction: column;
-}
-
-.wheel-panel {
-  align-items: center;
-  text-align: center;
-}
-
-.wheel-stage {
-  position: relative;
-  margin-top: 1.5rem;
-  width: min(100%, 300px);
-  aspect-ratio: 1 / 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.wheel-pointer {
-  position: absolute;
-  top: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 12px solid transparent;
-  border-right: 12px solid transparent;
-  border-top: 22px solid var(--champagne);
-  z-index: 3;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
-}
-
-.date-wheel-canvas {
-  width: 100%;
-  height: 100%;
-  max-width: 300px;
-  max-height: 300px;
-}
-
-.wheel-spin-btn {
-  margin-top: 1.5rem;
-}
-
-.wheel-result {
-  margin-top: 1.4rem;
-  width: 100%;
-  padding-top: 1.25rem;
-  border-top: 1px solid rgba(212, 175, 55, 0.25);
-}
-
-.wheel-result-label {
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(243, 220, 152, 0.8);
-}
-
-.wheel-result-title {
-  margin-top: 0.35rem;
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  color: var(--ivory);
-}
-
-.wheel-result-desc {
-  margin-top: 0.35rem;
-  font-size: 0.86rem;
-  line-height: 1.5;
-  color: rgba(248, 242, 231, 0.8);
-}
-
-/* Frasco de deseos */
-.wish-form {
-  margin-top: 1.35rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.wish-input {
-  width: 100%;
-  font-size: 1rem;
-}
-
-.wish-add-btn {
-  width: 100%;
-  justify-content: center;
-}
-
-.wish-suggestions {
-  margin-top: 0.9rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.wish-chip {
-  min-height: 36px;
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  background: rgba(74, 7, 21, 0.55);
-  color: rgba(248, 242, 231, 0.88);
-  padding: 0.35rem 0.7rem;
-  font-size: 0.75rem;
-  cursor: pointer;
-  transition: border-color 160ms ease, background-color 160ms ease;
-}
-
-.wish-chip:hover {
-  border-color: var(--champagne);
-  background: rgba(155, 27, 48, 0.5);
-}
-
-.wish-count {
-  margin-top: 1.25rem;
-  padding-bottom: 0.65rem;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
-  font-size: 0.78rem;
-  color: var(--champagne);
-  font-variant-numeric: tabular-nums;
-}
-
-.wish-list {
-  list-style: none;
-  margin: 0.85rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  max-height: 290px;
-  overflow-y: auto;
-}
-
-.wish-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem;
-  border: 1px solid rgba(212, 175, 55, 0.25);
-  background: rgba(42, 4, 12, 0.72);
-  padding: 0.65rem 0.8rem;
-}
-
-.wish-toggle {
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  background: none;
-  border: 0;
-  padding: 0;
-  color: var(--ivory);
-  text-align: left;
-  font-size: 0.88rem;
-  line-height: 1.4;
-  cursor: pointer;
-  min-height: 36px;
-}
-
-.wish-check {
-  width: 18px;
-  height: 18px;
-  border: 1px solid rgba(243, 220, 152, 0.65);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  font-size: 0.72rem;
-  color: var(--velvet);
-}
-
-.wish-item.is-done .wish-check {
-  background: var(--gold);
-  border-color: var(--champagne);
-}
-
-.wish-item.is-done .wish-text {
-  text-decoration: line-through;
-  color: rgba(243, 220, 152, 0.65);
-}
-
-.wish-remove {
-  min-width: 34px;
-  min-height: 34px;
-  border: 0;
-  background: none;
-  color: rgba(248, 242, 231, 0.55);
-  font-size: 1rem;
-  cursor: pointer;
-  transition: color 150ms ease;
-}
-
-.wish-remove:hover {
-  color: #ff99aa;
-}
-
-.wish-empty {
-  padding: 1rem 0;
+.roadmap-add-sub {
+  margin-top: 0.25rem;
   font-size: 0.85rem;
-  font-style: italic;
-  color: rgba(248, 242, 231, 0.65);
+  line-height: 1.45;
+  color: rgba(248, 242, 231, 0.74);
+}
+
+.roadmap-add-row {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.roadmap-underline-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.45);
+  background: transparent;
+  padding: 0.5rem 0.15rem;
+  color: var(--ivory);
+  font-size: 0.98rem;
+  transition: border-color 180ms ease;
+}
+
+.roadmap-underline-input::placeholder {
+  color: rgba(248, 242, 231, 0.46);
+}
+
+.roadmap-underline-input:focus {
+  outline: none;
+  border-bottom-color: var(--champagne);
+}
+
+.roadmap-underline-input:focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 4px;
+}
+
+.roadmap-add-btn {
+  min-height: 44px;
+  padding: 0.5rem 1.35rem;
+  border: 1px solid var(--champagne);
+  background: transparent;
+  color: var(--champagne);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.roadmap-add-btn:hover {
+  background: var(--gold);
+  color: #230309;
+  border-color: var(--gold);
+}
+
+.roadmap-feedback {
+  margin-top: 0.65rem;
+  min-height: 1.2rem;
+  font-size: 0.82rem;
+  color: var(--champagne);
 }
 
 @media (min-width: 640px) {
-  .playroom-section {
+  .roadmap-section {
     padding: 7rem 0;
   }
 
-  .wheel-panel,
-  .wishes-panel {
-    padding: 2.25rem 2.25rem;
+  .roadmap-row {
+    grid-template-columns: 3.1rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.55rem 0.65rem;
   }
 
-  .wish-form {
+  .roadmap-controls {
+    grid-column: auto;
+    margin-top: 0;
+    justify-content: flex-end;
+  }
+
+  .roadmap-add-row {
     flex-direction: row;
+    align-items: flex-end;
+    gap: 1.25rem;
   }
 
-  .wish-add-btn {
-    width: auto;
+  .roadmap-add-btn {
     flex-shrink: 0;
   }
 }
 
-@media (min-width: 1024px) {
-  .playroom-split {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-  }
-}
 
