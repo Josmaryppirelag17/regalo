@@ -1581,29 +1581,20 @@
     });
   });
 
-  const STORAGE_KEY = 'navidad_contigo_letter_v1';
   const DEFAULT_LETTER = {
-    recipient: 'Mi persona favorita',
-    greeting: 'Querida estrella de diciembre,',
+    recipient: 'la ingeniera de mi vida',
+    greeting: 'Para la ingeniera de mi vida:',
     body:
-      'Esta Navidad quise regalarte algo distinto a lo de siempre: un pequeño rincón lleno de nieve, luces doradas y música hecha solo para detener el tiempo un instante contigo.\n\n' +
-      'Gracias por tu risa que abriga más que cualquier bufanda, por la calma bonita que dejas donde pasas y por convertir los días sencillos en recuerdos que siempre quiero guardar.\n\n' +
-      'Ojalá este nuevo año llegue cargado de sueños cumplidos, noches tranquilas bajo un cielo despejado y motivos hermosos para celebrar la vida. Que nunca te falte magia, ternura ni luz propia.',
-    closing: 'Con todo mi cariño, esta Navidad y siempre,',
-    sender: 'Alguien que te quiere mucho',
+      'Esta Navidad quise regalarte algo distinto a lo de siempre: es la primera vez que te doy un regalo en esta fecha, y quería que fuera algo hecho solo para ti. Por eso creé este pequeño rincón lleno de nieve, luces doradas y música, para detener el tiempo un instante y celebrar nuestra primera Navidad juntos.\n\n' +
+      'Aunque nos conocemos desde hace poco, llegaste de la manera más bonita para darle color a mis días y convertirte en mi luz.\n\n' +
+      'Gracias por tu risa, que abriga más que cualquier bufanda, por la calma que dejas donde pasas y por hacerme tan feliz en cada momento sencillo que compartimos. Sin darme cuenta, cada día contigo se ha vuelto un recuerdo que siempre quiero guardar.\n\n' +
+      'Ojalá este nuevo año llegue cargado de sueños cumplidos, noches tranquilas bajo un cielo despejado y motivos hermosos para celebrar la vida. Que nunca te falte magia, ternura ni esa luz propia que, hoy por hoy, ilumina también la mía.\n\n' +
+      'Ojalá este año sea el comienzo de nuestra historia de amor y que pasemos muchas Navidades juntos.',
+    closing: 'Feliz primera Navidad juntos.',
+    sender: 'De parte de tu Angel.',
   };
 
-  function loadLetter() {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
-    } catch {
-      // Sin acceso a localStorage
-    }
-    return { ...DEFAULT_LETTER };
-  }
-
-  let letter = loadLetter();
+  const letter = { ...DEFAULT_LETTER };
   let boxStage = 'closed';
 
   const giftSeal = document.getElementById('gift-seal');
@@ -1614,23 +1605,14 @@
   const giftLidWrap = document.getElementById('gift-lid-wrap');
   const giftStageEl = document.getElementById('gift-stage');
   const letterStageEl = document.getElementById('letter-stage');
-  const letterForm = document.getElementById('letter-form');
 
   function renderLetterText() {
-    giftRecipientTitle.textContent = `Para: ${letter.recipient}`;
+    giftRecipientTitle.textContent = 'Para: La ingeniera de mi vida';
     document.getElementById('letter-header-to').textContent = `Para ${letter.recipient}`;
     document.getElementById('letter-greeting').textContent = letter.greeting;
     document.getElementById('letter-body').textContent = letter.body;
     document.getElementById('letter-closing').textContent = letter.closing;
     document.getElementById('letter-sender').textContent = letter.sender;
-  }
-
-  function fillFormFromLetter() {
-    document.getElementById('input-recipient').value = letter.recipient;
-    document.getElementById('input-sender').value = letter.sender;
-    document.getElementById('input-greeting').value = letter.greeting;
-    document.getElementById('input-body').value = letter.body;
-    document.getElementById('input-closing').value = letter.closing;
   }
 
   function isGiftUnlocked() {
@@ -1681,47 +1663,1095 @@
 
   document.getElementById('btn-more-fireworks').addEventListener('click', () => launchFireworksShow(8));
 
-  document.getElementById('btn-edit-letter').addEventListener('click', () => {
-    fillFormFromLetter();
-    letterForm.classList.toggle('hidden');
-  });
-
-  document.getElementById('btn-cancel-edit').addEventListener('click', () => {
-    letterForm.classList.add('hidden');
+  document.getElementById('btn-toggle-reply').addEventListener('click', () => {
+    const form = document.getElementById('reply-form');
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('reply-message').focus();
   });
 
   document.getElementById('btn-close-box').addEventListener('click', () => {
     boxStage = 'closed';
     giftLidWrap.classList.remove('is-opening');
-    letterForm.classList.add('hidden');
     letterStageEl.classList.add('hidden');
     giftStageEl.classList.remove('hidden');
   });
 
-  document.getElementById('btn-restore-letter').addEventListener('click', () => {
-    letter = { ...DEFAULT_LETTER };
-    try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* noop */ }
-    fillFormFromLetter();
-    renderLetterText();
+  /* -------------------------------------------------------------------
+   * 9. ESQUELETO: ENVIAR CARTA DE RESPUESTA POR CORREO (/api/send-email)
+   * ------------------------------------------------------------------- */
+  const REPLY_DRAFT_KEY = 'navidad_contigo_reply_draft_v1';
+  const replyForm = document.getElementById('reply-form');
+  const replyName = document.getElementById('reply-name');
+  const replyMessage = document.getElementById('reply-message');
+  const replyFeedback = document.getElementById('reply-feedback');
+  const btnSendReply = document.getElementById('btn-send-reply');
+  const moodButtons = document.querySelectorAll('.mood-btn');
+  let selectedMood = 'Me encantó muchísimo';
+
+  moodButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedMood = btn.getAttribute('data-mood') || '';
+      moodButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      sound.bell(783.99);
+    });
   });
 
-  letterForm.addEventListener('submit', (e) => {
+  try {
+    const draftRaw = window.localStorage.getItem(REPLY_DRAFT_KEY);
+    if (draftRaw) {
+      const draft = JSON.parse(draftRaw);
+      if (draft.name) replyName.value = draft.name;
+      if (draft.message) replyMessage.value = draft.message;
+    }
+  } catch {
+    // Sin acceso a localStorage
+  }
+
+  function saveReplyDraft() {
+    try {
+      window.localStorage.setItem(
+        REPLY_DRAFT_KEY,
+        JSON.stringify({ name: replyName.value, message: replyMessage.value })
+      );
+    } catch {
+      // Sin acceso a localStorage
+    }
+  }
+  replyName.addEventListener('input', saveReplyDraft);
+  replyMessage.addEventListener('input', saveReplyDraft);
+
+  replyForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    letter = {
-      recipient: document.getElementById('input-recipient').value.trim() || DEFAULT_LETTER.recipient,
-      sender: document.getElementById('input-sender').value.trim() || DEFAULT_LETTER.sender,
-      greeting: document.getElementById('input-greeting').value.trim() || DEFAULT_LETTER.greeting,
-      body: document.getElementById('input-body').value.trim() || DEFAULT_LETTER.body,
-      closing: document.getElementById('input-closing').value.trim() || DEFAULT_LETTER.closing,
-    };
-    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(letter)); } catch { /* noop */ }
-    renderLetterText();
-    letterForm.classList.add('hidden');
-    sound.chime([587.33, 739.99, 880], 0.06, 0.15);
+    const message = replyMessage.value.trim();
+    const name = replyName.value.trim();
+    if (!message) {
+      replyFeedback.classList.add('is-error');
+      replyFeedback.textContent = 'Escribe un mensajito antes de enviarlo.';
+      return;
+    }
+
+    replyFeedback.classList.remove('is-error');
+    replyFeedback.textContent = 'Enviando tu carta con cariño…';
+    btnSendReply.disabled = true;
+
+    try {
+      const res = await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, mood: selectedMood, message }),
+      });
+
+      let data = {};
+      try {
+        data = await res.json();
+      } catch {
+        data = {};
+      }
+
+      if (res.ok && data.ok) {
+        sound.fanfare();
+        if (data.configured === false) {
+          replyFeedback.textContent =
+            'Carta guardada en modo vista previa. Cuando configures RESEND_API_KEY y EMAIL_TO en Vercel, llegará directo al correo electrónico.';
+        } else {
+          replyFeedback.textContent = '¡Tu carta llegó al correo! Gracias por escribirme.';
+          replyMessage.value = '';
+          try { window.localStorage.removeItem(REPLY_DRAFT_KEY); } catch { /* noop */ }
+        }
+      } else {
+        replyFeedback.classList.add('is-error');
+        replyFeedback.textContent =
+          data.error || 'Aún no está conectado el envío de correo en este entorno. Tu borrador quedó guardado.';
+      }
+    } catch {
+      replyFeedback.classList.add('is-error');
+      replyFeedback.textContent =
+        'Tu borrador quedó guardado. Conecta /api/send-email en Vercel para recibirlo por correo.';
+    } finally {
+      btnSendReply.disabled = false;
+    }
+  });
+
+  /* -------------------------------------------------------------------
+   * 10. 20 RAZONES POR LAS QUE ME ENAMORÉ DE TI
+   * ------------------------------------------------------------------- */
+  const REASONS = [
+    'Porque desde el primer momento sentí que encajábamos como si nos conociéramos de toda la vida.',
+    'Por esa sonrisa tuya que me desarma por completo y me roba el corazón en un segundo.',
+    'Porque contigo todo fluye tan natural que hasta el silencio se siente bonito.',
+    'Porque coincidir contigo en tantos gustos, planes y pensamientos parece obra del destino.',
+    'Porque llegaste hace poco, pero ya sientes como mi lugar favorito en el mundo.',
+    'Por la magia de descubrir que los dos soñamos con el mismo tipo de amor y de futuro.',
+    'Porque eres la ingeniera de mi vida, la única capaz de armar y dar sentido a todos mis días.',
+    'Porque cuando te miro, siento una paz que no había encontrado en ningún otro lugar.',
+    'Por tu forma tan dulce de ser, que convierte lo más sencillo en mi recuerdo favorito.',
+    'Porque me encanta cómo nos entendemos casi sin necesidad de decir una palabra.',
+    'Porque incluso a través de tus lentes, tu mirada es capaz de iluminar mi día entero.',
+    'Porque eres esa coincidencia hermosa que uno le pide a la vida sin saber si de verdad existe.',
+    'Por lo increíblemente bien que nos complementamos, en las risas, en las locuras y en la calma.',
+    'Porque me haces sentir que puedo ser yo mismo contigo, sin filtros ni miedos.',
+    'Porque haces que mi corazón lata diferente desde que llegaste a darle color a mi vida.',
+    'Porque no hay nada más bonito que saber que quiero compartir contigo mi "primera vez en todo".',
+    'Por las ganas tan grandes que me das de cuidarte, valorarte y hacerte feliz todos los días.',
+    'Porque esta primera Navidad juntos es apenas el inicio de la historia de amor que quiero vivir contigo.',
+    'Porque cuanto más te conozco, más motivos encuentro para enamorarme de ti.',
+    'Porque en ti encontré no solo a alguien que me gusta, sino a la mujer con la que quiero caminar toda la vida.',
+  ];
+
+  let reasonIndex = 0;
+  let reasonsViewAll = false;
+  const reasonsCounterEl = document.getElementById('reasons-counter');
+  const reasonNumberEl = document.getElementById('reason-number');
+  const reasonTextEl = document.getElementById('reason-text');
+  const reasonFillEl = document.getElementById('reason-progress-fill');
+  const reasonCardEl = document.getElementById('reason-active-card');
+  const reasonsDeckEl = document.getElementById('reasons-deck');
+  const reasonsGridEl = document.getElementById('reasons-grid');
+  const btnToggleReasons = document.getElementById('btn-toggle-reasons-view');
+
+  function renderActiveReason() {
+    const num = String(reasonIndex + 1).padStart(2, '0');
+    reasonsCounterEl.textContent = `Razón ${num} de ${REASONS.length}`;
+    reasonNumberEl.textContent = num;
+    reasonTextEl.textContent = `“${REASONS[reasonIndex]}”`;
+    reasonFillEl.style.width = `${((reasonIndex + 1) / REASONS.length) * 100}%`;
+    reasonCardEl.style.animation = 'none';
+    void reasonCardEl.offsetWidth;
+    reasonCardEl.style.animation = '';
+  }
+
+  function renderReasonsGrid() {
+    reasonsGridEl.innerHTML = '';
+    REASONS.forEach((text, i) => {
+      const card = document.createElement('article');
+      card.className = 'reason-mini-card';
+      const num = document.createElement('span');
+      num.className = 'reason-mini-num';
+      num.textContent = String(i + 1).padStart(2, '0');
+      const p = document.createElement('p');
+      p.className = 'reason-mini-text';
+      p.textContent = text;
+      card.appendChild(num);
+      card.appendChild(p);
+      reasonsGridEl.appendChild(card);
+    });
+  }
+
+  document.getElementById('btn-reason-prev').addEventListener('click', () => {
+    reasonIndex = (reasonIndex - 1 + REASONS.length) % REASONS.length;
+    sound.flower(reasonIndex / REASONS.length);
+    renderActiveReason();
+  });
+
+  document.getElementById('btn-reason-next').addEventListener('click', () => {
+    reasonIndex = (reasonIndex + 1) % REASONS.length;
+    sound.flower(reasonIndex / REASONS.length);
+    renderActiveReason();
+  });
+
+  document.getElementById('btn-reason-random').addEventListener('click', () => {
+    let next = reasonIndex;
+    while (next === reasonIndex) {
+      next = Math.floor(Math.random() * REASONS.length);
+    }
+    reasonIndex = next;
+    sound.chime([587.33, 739.99, 880], 0.05, 0.14);
+    renderActiveReason();
+  });
+
+  btnToggleReasons.addEventListener('click', () => {
+    reasonsViewAll = !reasonsViewAll;
+    reasonsDeckEl.classList.toggle('hidden', reasonsViewAll);
+    reasonsGridEl.classList.toggle('hidden', !reasonsViewAll);
+    btnToggleReasons.textContent = reasonsViewAll ? 'Ver una por una' : 'Ver las 20 juntas';
+  });
+
+  /* -------------------------------------------------------------------
+   * 11. ABRAZO A DISTANCIA, CUPONES Y PROMESAS ROMÁNTICAS
+   * ------------------------------------------------------------------- */
+  const hugBtn = document.getElementById('btn-hug-hold');
+  const hugRing = document.getElementById('hug-ring-fill');
+  const hugLayer = document.getElementById('hug-hearts-layer');
+  const hugMsg = document.getElementById('hug-message');
+  const hugCounterEl = document.getElementById('hug-counter');
+  const HUG_CIRCUMFERENCE = 326.73;
+  const HUG_MESSAGES = [
+    '¡Abrazo recibido! Si pudiera, te abrazaba así de fuerte toda la noche.',
+    'Gracias por ese abrazo. Ya se sintió más cerquita tu corazón.',
+    'Este abrazo vale por diez besos y una tarde entera riendo juntos.',
+    'Guardo este abrazo para nuestra próxima cita de verdad.',
+  ];
+  let hugCount = 0;
+  let hugProgress = 0;
+  let hugInterval = null;
+
+  function spawnFloatingHearts(amount) {
+    const glyphs = ['♥', '✦', '♡'];
+    for (let i = 0; i < amount; i++) {
+      const span = document.createElement('span');
+      span.className = 'floating-heart';
+      span.textContent = glyphs[i % glyphs.length];
+      const dx = Math.round((Math.random() - 0.5) * 140);
+      span.style.setProperty('--dx', `${dx}px`);
+      span.style.color = i % 2 === 0 ? '#ff6b85' : '#f3dc98';
+      span.style.animationDelay = `${i * 0.05}s`;
+      hugLayer.appendChild(span);
+      window.setTimeout(() => span.remove(), 1450);
+    }
+  }
+
+  function finishHug() {
+    hugCount += 1;
+    hugCounterEl.textContent = `Abrazos enviados · ${hugCount}`;
+    hugMsg.textContent = HUG_MESSAGES[(hugCount - 1) % HUG_MESSAGES.length];
+    spawnFloatingHearts(8);
+    sound.chime([523.25, 659.25, 783.99, 1046.5], 0.06, 0.16);
+    hugProgress = 0;
+    hugRing.style.strokeDashoffset = String(HUG_CIRCUMFERENCE);
+  }
+
+  function startHugPress() {
+    hugBtn.classList.add('is-pressing');
+    if (hugInterval) window.clearInterval(hugInterval);
+    hugInterval = window.setInterval(() => {
+      hugProgress = Math.min(100, hugProgress + 6);
+      const offset = HUG_CIRCUMFERENCE * (1 - hugProgress / 100);
+      hugRing.style.strokeDashoffset = String(offset);
+      if (hugProgress >= 100) {
+        window.clearInterval(hugInterval);
+        hugInterval = null;
+        hugBtn.classList.remove('is-pressing');
+        finishHug();
+      }
+    }, 35);
+  }
+
+  function stopHugPress() {
+    hugBtn.classList.remove('is-pressing');
+    if (hugInterval) {
+      window.clearInterval(hugInterval);
+      hugInterval = null;
+    }
+    if (hugProgress > 0 && hugProgress < 100) {
+      // Un toque rápido también regala un mini abrazo
+      if (hugProgress < 25) spawnFloatingHearts(3);
+      hugProgress = 0;
+      hugRing.style.strokeDashoffset = String(HUG_CIRCUMFERENCE);
+    }
+  }
+
+  hugBtn.addEventListener('pointerdown', startHugPress);
+  window.addEventListener('pointerup', stopHugPress);
+  hugBtn.addEventListener('pointerleave', stopHugPress);
+  hugBtn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      finishHug();
+    }
+  });
+
+  // Cupones canjeables
+  const COUPONS_KEY = 'navidad_contigo_coupons_v1';
+  const COUPONS = [
+    { id: 'cita', title: 'Una cita bajo las estrellas', desc: 'Una noche tranquila hablando de todo mientras miramos el cielo juntos.' },
+    { id: 'abrazos', title: 'Abrazos ilimitados', desc: 'Válido en cualquier momento en que necesites sentir mi calma cerca.' },
+    { id: 'peli', title: 'Película + manta', desc: 'Tú eliges la película, yo llevo los antojos y toda la atención del mundo.' },
+    { id: 'cena', title: 'Cena especial hecha para ti', desc: 'Una noche dedicada a consentirte y celebrar cada paso que das.' },
+    { id: 'paseo', title: 'Paseo de la mano', desc: 'Sin prisa, con muchas risas y fotos bonitas para guardar.' },
+    { id: 'deseo', title: 'Un deseo libre', desc: 'Lo que tú sueñes o quieras vivir conmigo como nuestra primera vez.' },
+  ];
+
+  function loadRedeemed() {
+    try {
+      const raw = window.localStorage.getItem(COUPONS_KEY);
+      if (raw) return new Set(JSON.parse(raw));
+    } catch {
+      // Sin acceso
+    }
+    return new Set();
+  }
+  let redeemed = loadRedeemed();
+  const couponsGridEl = document.getElementById('coupons-grid');
+
+  function renderCoupons() {
+    couponsGridEl.innerHTML = '';
+    COUPONS.forEach((cp) => {
+      const isRedeemed = redeemed.has(cp.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'coupon-card' + (isRedeemed ? ' is-redeemed' : '');
+      const t = document.createElement('p');
+      t.className = 'coupon-title';
+      t.textContent = cp.title;
+      const d = document.createElement('p');
+      d.className = 'coupon-desc';
+      d.textContent = cp.desc;
+      const s = document.createElement('p');
+      s.className = 'coupon-status';
+      s.textContent = isRedeemed ? '✦ Guardado para canjear contigo' : 'Tocar para canjear';
+      btn.appendChild(t);
+      btn.appendChild(d);
+      btn.appendChild(s);
+      btn.addEventListener('click', () => {
+        if (redeemed.has(cp.id)) redeemed.delete(cp.id);
+        else {
+          redeemed.add(cp.id);
+          sound.chime([659.25, 783.99, 1046.5], 0.06, 0.14);
+        }
+        try { window.localStorage.setItem(COUPONS_KEY, JSON.stringify([...redeemed])); } catch { /* noop */ }
+        renderCoupons();
+      });
+      couponsGridEl.appendChild(btn);
+    });
+  }
+
+  document.getElementById('btn-reset-coupons').addEventListener('click', () => {
+    redeemed = new Set();
+    try { window.localStorage.removeItem(COUPONS_KEY); } catch { /* noop */ }
+    renderCoupons();
+  });
+
+  // Cápsula de promesas
+  const PROMISES = [
+    { label: 'Promesa 01', text: 'Cuidar tu sonrisa y celebrar cada logro de la ingeniera de mi vida.' },
+    { label: 'Promesa 02', text: 'Ser tu paz en los días difíciles y tu mejor cómplice en los días felices.' },
+    { label: 'Promesa 03', text: 'Compartir contigo nuestra primera vez en mil aventuras nuevas.' },
+    { label: 'Promesa 04', text: 'Elegirte con el mismo cariño en esta Navidad y en todas las que vengan.' },
+  ];
+  const openPromises = new Set();
+  const promisesGridEl = document.getElementById('promises-grid');
+
+  function renderPromises() {
+    promisesGridEl.innerHTML = '';
+    PROMISES.forEach((pr, idx) => {
+      const opened = openPromises.has(idx);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'promise-card' + (opened ? ' is-open' : '');
+      const lbl = document.createElement('p');
+      lbl.className = 'promise-label';
+      lbl.textContent = pr.label;
+      const txt = document.createElement('p');
+      txt.className = 'promise-text';
+      txt.textContent = opened ? `“${pr.text}”` : '✦ Toca para abrir este sello';
+      btn.appendChild(lbl);
+      btn.appendChild(txt);
+      btn.addEventListener('click', () => {
+        if (!openPromises.has(idx)) {
+          openPromises.add(idx);
+          sound.bell(587.33 + idx * 100);
+          renderPromises();
+        }
+      });
+      promisesGridEl.appendChild(btn);
+    });
+  }
+
+  /* -------------------------------------------------------------------
+   * 12. TARJETAS PARA RASCAR (ORO) Y SOBRES "ÁBRELO CUANDO…"
+   * ------------------------------------------------------------------- */
+  const SCRATCH_CARDS = [
+    {
+      kicker: 'Secreto 01',
+      message: 'Desde que llegaste, hasta los días más grises tienen brillo propio.',
+      footer: 'Para recordar siempre',
+    },
+    {
+      kicker: 'Secreto 02',
+      message: 'Me encanta tu forma de mirar el mundo: con calma, dulzura e inteligencia.',
+      footer: 'Para la ingeniera de mi vida',
+    },
+    {
+      kicker: 'Secreto 03',
+      message: 'Si pudiera repetir un momento de este año, elegiría volver a coincidir contigo.',
+      footer: 'Nuestra primera Navidad',
+    },
+  ];
+
+  const scratchGridEl = document.getElementById('scratch-grid');
+  const scratchInstances = [];
+
+  function drawGoldFoil(canvas, label) {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const w = Math.max(240, Math.round(rect.width || 300));
+    const h = Math.max(210, Math.round(rect.height || 210));
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.globalCompositeOperation = 'source-over';
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#c89b2c');
+    grad.addColorStop(0.35, '#f6e09c');
+    grad.addColorStop(0.62, '#d4af37');
+    grad.addColorStop(1, '#a97e1c');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle metallic sheen diagonal lines
+    ctx.strokeStyle = 'rgba(255, 253, 249, 0.22)';
+    ctx.lineWidth = 1;
+    for (let x = -h; x < w + h; x += 14) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + h * 0.55, h);
+      ctx.stroke();
+    }
+
+    // Inner hairline frame
+    ctx.strokeStyle = 'rgba(42, 4, 12, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(12, 12, w - 24, h - 24);
+
+    // Center prompt text
+    ctx.fillStyle = '#3b0a14';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 11px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText(label.toUpperCase(), w / 2, h / 2 - 14);
+    ctx.font = 'italic 20px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Rasca aquí para descubrir', w / 2, h / 2 + 12);
+  }
+
+  function renderScratchCards() {
+    scratchGridEl.innerHTML = '';
+    scratchInstances.length = 0;
+
+    SCRATCH_CARDS.forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'scratch-card';
+
+      const secret = document.createElement('div');
+      secret.className = 'scratch-secret';
+
+      const kicker = document.createElement('p');
+      kicker.className = 'scratch-kicker';
+      kicker.textContent = item.kicker;
+
+      const msg = document.createElement('p');
+      msg.className = 'scratch-message';
+      msg.textContent = `“${item.message}”`;
+
+      const foot = document.createElement('p');
+      foot.className = 'scratch-footer';
+      foot.textContent = item.footer;
+
+      secret.appendChild(kicker);
+      secret.appendChild(msg);
+      secret.appendChild(foot);
+
+      const canvas = document.createElement('canvas');
+      canvas.className = 'scratch-canvas';
+      canvas.setAttribute('aria-label', `${item.kicker}: desliza para rascar y descubrir el mensaje`);
+
+      card.appendChild(secret);
+      card.appendChild(canvas);
+      scratchGridEl.appendChild(card);
+
+      const inst = { canvas, label: item.kicker, revealed: false, strokeCount: 0 };
+      scratchInstances.push(inst);
+
+      let scratching = false;
+      let lastPt = null;
+
+      function getPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) * (canvas.width / rect.width),
+          y: (e.clientY - rect.top) * (canvas.height / rect.height),
+        };
+      }
+
+      function checkProgress() {
+        if (inst.revealed) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let cleared = 0;
+        let total = 0;
+        for (let i = 3; i < data.length; i += 64) {
+          total += 1;
+          if (data[i] < 40) cleared += 1;
+        }
+        if (total > 0 && cleared / total >= 0.44) {
+          inst.revealed = true;
+          canvas.classList.add('is-revealed');
+          const audioCtx = sound.ensure();
+          if (audioCtx) {
+            [659.25, 783.99, 1046.5].forEach((f, idx) => {
+              sound.tone(f, audioCtx.currentTime + idx * 0.07, 0.55, 0.14);
+            });
+          }
+        }
+      }
+
+      function scratchAt(pt) {
+        if (inst.revealed) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 38;
+        ctx.beginPath();
+        if (lastPt) {
+          ctx.moveTo(lastPt.x, lastPt.y);
+          ctx.lineTo(pt.x, pt.y);
+        } else {
+          ctx.moveTo(pt.x - 1, pt.y);
+          ctx.lineTo(pt.x + 1, pt.y);
+        }
+        ctx.stroke();
+        lastPt = pt;
+        inst.strokeCount += 1;
+        if (inst.strokeCount % 6 === 0) checkProgress();
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (inst.revealed) return;
+        scratching = true;
+        lastPt = null;
+        canvas.setPointerCapture?.(e.pointerId);
+        scratchAt(getPoint(e));
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!scratching || inst.revealed) return;
+        scratchAt(getPoint(e));
+      });
+      const endScratch = () => {
+        if (!scratching) return;
+        scratching = false;
+        lastPt = null;
+        checkProgress();
+      };
+      canvas.addEventListener('pointerup', endScratch);
+      canvas.addEventListener('pointercancel', endScratch);
+      canvas.addEventListener('pointerleave', endScratch);
+    });
+
+    // Draw foil after layout settles
+    window.requestAnimationFrame(() => {
+      scratchInstances.forEach((inst) => drawGoldFoil(inst.canvas, inst.label));
+    });
+  }
+
+  document.getElementById('btn-scratch-reveal').addEventListener('click', () => {
+    scratchInstances.forEach((inst) => {
+      inst.revealed = true;
+      inst.canvas.classList.add('is-revealed');
+    });
+    const audioCtx = sound.ensure();
+    if (audioCtx) {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        sound.tone(f, audioCtx.currentTime + idx * 0.08, 0.6, 0.14);
+      });
+    }
+  });
+
+  document.getElementById('btn-scratch-reset').addEventListener('click', () => {
+    scratchInstances.forEach((inst) => {
+      inst.revealed = false;
+      inst.strokeCount = 0;
+      inst.canvas.classList.remove('is-revealed');
+      drawGoldFoil(inst.canvas, inst.label);
+    });
+  });
+
+  let scratchResizeTimer = null;
+  window.addEventListener('resize', () => {
+    if (scratchResizeTimer) window.clearTimeout(scratchResizeTimer);
+    scratchResizeTimer = window.setTimeout(() => {
+      scratchInstances.forEach((inst) => {
+        if (!inst.revealed && inst.strokeCount === 0) {
+          drawGoldFoil(inst.canvas, inst.label);
+        }
+      });
+    }, 180);
+  });
+
+  // Sobres "Ábrelo cuando…"
+  const ENVELOPES = [
+    {
+      label: 'Sobre 01',
+      title: 'Cuando me extrañes',
+      note: 'Cierra los ojos un segundo y recuerda que en ese mismo instante estoy pensando en tu sonrisa y contando los momentos para volver a verte.',
+    },
+    {
+      label: 'Sobre 02',
+      title: 'Tras un día largo',
+      note: 'Respira hondo, mi ingeniera favorita. Haces las cosas mejor de lo que imaginas y siempre vas a tener un lugar tranquilo conmigo.',
+    },
+    {
+      label: 'Sobre 03',
+      title: 'Si quieres sonreír',
+      note: 'Dato importante: tu risa es oficialmente mi sonido favorito del mundo, incluso por encima de los cascabeles de Navidad.',
+    },
+    {
+      label: 'Sobre 04',
+      title: 'Antes de dormir',
+      note: 'Que tengas la noche más bonita y tranquila. Gracias por existir, por coincidir conmigo y por ser el comienzo de esta historia.',
+    },
+  ];
+  const openEnvelopes = new Set();
+  const envelopesGridEl = document.getElementById('envelopes-grid');
+
+  function renderEnvelopes() {
+    envelopesGridEl.innerHTML = '';
+    ENVELOPES.forEach((env, idx) => {
+      const opened = openEnvelopes.has(idx);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'envelope-card' + (opened ? ' is-open' : '');
+      btn.setAttribute('aria-expanded', String(opened));
+
+      const top = document.createElement('div');
+      top.className = 'envelope-top';
+
+      const lbl = document.createElement('span');
+      lbl.className = 'envelope-label';
+      lbl.textContent = env.label;
+
+      const seal = document.createElement('span');
+      seal.className = 'envelope-seal';
+      seal.setAttribute('aria-hidden', 'true');
+      seal.textContent = opened ? '✦' : '♥';
+
+      top.appendChild(lbl);
+      top.appendChild(seal);
+
+      const title = document.createElement('p');
+      title.className = 'envelope-title';
+      title.textContent = env.title;
+
+      const body = document.createElement('p');
+      body.className = 'envelope-body';
+      body.textContent = opened ? `“${env.note}”` : 'Toca el sello para abrir este sobre.';
+
+      btn.appendChild(top);
+      btn.appendChild(title);
+      btn.appendChild(body);
+
+      btn.addEventListener('click', () => {
+        if (openEnvelopes.has(idx)) {
+          openEnvelopes.delete(idx);
+        } else {
+          openEnvelopes.add(idx);
+          const audioCtx = sound.ensure();
+          if (audioCtx) sound.tone(523.25 + idx * 80, audioCtx.currentTime, 0.55, 0.14);
+        }
+        renderEnvelopes();
+      });
+
+      envelopesGridEl.appendChild(btn);
+    });
+  }
+
+  /* -------------------------------------------------------------------
+   * 13. CAJITA DE MÚSICA, RULETA DE CITAS Y FRASCO DE DESEOS 2027
+   * ------------------------------------------------------------------- */
+  const MUSIC_KEYS = [
+    { note: 'Do', key: 'a', freq: 523.25 },
+    { note: 'Re', key: 's', freq: 587.33 },
+    { note: 'Mi', key: 'd', freq: 659.25 },
+    { note: 'Fa', key: 'f', freq: 698.46 },
+    { note: 'Sol', key: 'g', freq: 783.99 },
+    { note: 'La', key: 'h', freq: 880.0 },
+    { note: 'Si', key: 'j', freq: 987.77 },
+    { note: 'Do+', key: 'k', freq: 1046.5 },
+  ];
+
+  // Note index in MUSIC_KEYS, duration in ms
+  const SONGS = {
+    jingle: {
+      title: 'Jingle Bells',
+      notes: [
+        [2, 260], [2, 260], [2, 500],
+        [2, 260], [2, 260], [2, 500],
+        [2, 260], [4, 260], [0, 340], [1, 180], [2, 680],
+        [3, 260], [3, 260], [3, 360], [3, 180],
+        [3, 260], [2, 260], [2, 260], [2, 160],
+        [2, 260], [1, 260], [1, 260], [2, 260], [1, 460], [4, 480],
+      ],
+    },
+    silent: {
+      title: 'Noche de Paz',
+      notes: [
+        [4, 440], [5, 190], [4, 340], [2, 700],
+        [4, 440], [5, 190], [4, 340], [2, 700],
+        [6, 520], [6, 300], [5, 680],
+        [4, 520], [4, 300], [2, 700],
+      ],
+    },
+    bells: {
+      title: 'Campanas',
+      notes: [
+        [4, 260], [2, 260], [0, 300], [4, 260], [2, 260], [0, 300],
+        [4, 240], [5, 240], [4, 240], [3, 240], [2, 420], [0, 400],
+        [7, 320], [6, 220], [5, 220], [4, 460],
+      ],
+    },
+  };
+
+  const musicKeysEl = document.getElementById('musicbox-keys');
+  const musicStatusEl = document.getElementById('musicbox-status');
+  const songStopBtn = document.getElementById('btn-song-stop');
+  const songButtons = document.querySelectorAll('[data-song]');
+  const musicKeyButtons = [];
+  let songTimer = null;
+
+  function triggerMusicKey(idx, durSec = 0.55) {
+    const k = MUSIC_KEYS[idx];
+    if (!k) return;
+    const ctx = sound.ensure();
+    if (ctx) sound.tone(k.freq, ctx.currentTime, durSec, 0.16);
+    const btn = musicKeyButtons[idx];
+    if (btn) {
+      btn.classList.add('is-playing');
+      window.setTimeout(() => btn.classList.remove('is-playing'), 220);
+    }
+  }
+
+  function renderMusicKeys() {
+    musicKeysEl.innerHTML = '';
+    musicKeyButtons.length = 0;
+    MUSIC_KEYS.forEach((k, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'music-key';
+      btn.setAttribute('aria-label', `Nota ${k.note}`);
+
+      const noteSpan = document.createElement('span');
+      noteSpan.className = 'music-key-note';
+      noteSpan.textContent = k.note;
+
+      const hintSpan = document.createElement('span');
+      hintSpan.className = 'music-key-hint';
+      hintSpan.textContent = k.key.toUpperCase();
+
+      btn.appendChild(noteSpan);
+      btn.appendChild(hintSpan);
+      btn.addEventListener('pointerdown', () => {
+        stopSongPlayback();
+        triggerMusicKey(idx);
+        musicStatusEl.textContent = `Sonando · ${k.note}`;
+      });
+      musicKeysEl.appendChild(btn);
+      musicKeyButtons.push(btn);
+    });
+  }
+
+  function stopSongPlayback() {
+    if (songTimer) {
+      window.clearTimeout(songTimer);
+      songTimer = null;
+    }
+    songStopBtn.classList.add('hidden');
+    songButtons.forEach((b) => b.classList.remove('is-active'));
+  }
+
+  function playSong(songId) {
+    const song = SONGS[songId];
+    if (!song) return;
+    stopSongPlayback();
+    songStopBtn.classList.remove('hidden');
+    songButtons.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-song') === songId));
+    musicStatusEl.textContent = `Reproduciendo · ${song.title}`;
+
+    let i = 0;
+    function step() {
+      if (i >= song.notes.length) {
+        stopSongPlayback();
+        musicStatusEl.textContent = `¡Terminó ${song.title}! Toca otra canción o crea la tuya.`;
+        return;
+      }
+      const [noteIdx, delay] = song.notes[i];
+      triggerMusicKey(noteIdx, Math.max(0.4, delay / 900));
+      i += 1;
+      songTimer = window.setTimeout(step, delay);
+    }
+    step();
+  }
+
+  songButtons.forEach((btn) => {
+    btn.addEventListener('click', () => playSong(btn.getAttribute('data-song')));
+  });
+  songStopBtn.addEventListener('click', () => {
+    stopSongPlayback();
+    musicStatusEl.textContent = 'Melodía detenida · Toca cualquier tecla cuando quieras.';
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    const idx = MUSIC_KEYS.findIndex((k) => k.key === e.key.toLowerCase());
+    if (idx !== -1) {
+      triggerMusicKey(idx);
+      musicStatusEl.textContent = `Sonando · ${MUSIC_KEYS[idx].note}`;
+    }
+  });
+
+  // Ruleta Dorada de la Próxima Cita
+  const DATE_PLANS = [
+    { label: 'Café y risas', desc: 'Dos cafés calientitos y horas hablando de todo sin mirar el reloj.' },
+    { label: 'Noche de pelis', desc: 'Manta, antojos y la película que tú quieras ver abrazados.' },
+    { label: 'Ver estrellas', desc: 'Un cielo despejado, buena música y mil sueños por compartir.' },
+    { label: 'Helado y paseo', desc: 'Caminar de la mano sin prisa y guardar fotos bonitas.' },
+    { label: 'Cena casera', desc: 'Cocinar algo delicioso juntos y brindar por nuestra primera Navidad.' },
+    { label: 'Sorpresa mía', desc: 'Déjalo en mis manos: solo ponte bonita y prepárate para sonreír.' },
+  ];
+
+  const wheelCanvas = document.getElementById('date-wheel-canvas');
+  const wheelCtx = wheelCanvas.getContext('2d');
+  const wheelSpinBtn = document.getElementById('btn-spin-wheel');
+  const wheelResultTitle = document.getElementById('wheel-result-title');
+  const wheelResultDesc = document.getElementById('wheel-result-desc');
+  let wheelAngle = 0;
+  let wheelSpinning = false;
+  let lastTickSeg = -1;
+
+  function drawWheel(angle) {
+    const size = wheelCanvas.width;
+    const cx = size / 2;
+    const cy = size / 2;
+    const r = cx - 10;
+    const count = DATE_PLANS.length;
+    const arc = (Math.PI * 2) / count;
+
+    wheelCtx.clearRect(0, 0, size, size);
+
+    // Outer gold ring
+    wheelCtx.beginPath();
+    wheelCtx.arc(cx, cy, r + 5, 0, Math.PI * 2);
+    wheelCtx.strokeStyle = '#d4af37';
+    wheelCtx.lineWidth = 4;
+    wheelCtx.stroke();
+
+    DATE_PLANS.forEach((plan, i) => {
+      const start = angle + i * arc;
+      const end = start + arc;
+
+      wheelCtx.beginPath();
+      wheelCtx.moveTo(cx, cy);
+      wheelCtx.arc(cx, cy, r, start, end);
+      wheelCtx.closePath();
+      wheelCtx.fillStyle = i % 2 === 0 ? '#7c1526' : '#c9a134';
+      wheelCtx.fill();
+      wheelCtx.strokeStyle = '#fffdf9';
+      wheelCtx.lineWidth = 1.5;
+      wheelCtx.stroke();
+
+      wheelCtx.save();
+      wheelCtx.translate(cx, cy);
+      wheelCtx.rotate(start + arc / 2);
+      wheelCtx.textAlign = 'right';
+      wheelCtx.textBaseline = 'middle';
+      wheelCtx.fillStyle = i % 2 === 0 ? '#fffdf9' : '#2a040c';
+      wheelCtx.font = '600 13px "Plus Jakarta Sans", system-ui, sans-serif';
+      wheelCtx.fillText(plan.label, r - 18, 0);
+      wheelCtx.restore();
+    });
+
+    // Center gold medallion
+    wheelCtx.beginPath();
+    wheelCtx.arc(cx, cy, 24, 0, Math.PI * 2);
+    wheelCtx.fillStyle = '#2a040c';
+    wheelCtx.fill();
+    wheelCtx.strokeStyle = '#f3dc98';
+    wheelCtx.lineWidth = 3;
+    wheelCtx.stroke();
+    wheelCtx.fillStyle = '#f3dc98';
+    wheelCtx.textAlign = 'center';
+    wheelCtx.textBaseline = 'middle';
+    wheelCtx.font = '16px Georgia, serif';
+    wheelCtx.fillText('✦', cx, cy + 1);
+  }
+
+  function getWheelWinner(angle) {
+    const count = DATE_PLANS.length;
+    const arc = (Math.PI * 2) / count;
+    // Pointer is at -PI/2 (top)
+    const normalized = ((-Math.PI / 2 - angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    return Math.floor(normalized / arc) % count;
+  }
+
+  wheelSpinBtn.addEventListener('click', () => {
+    if (wheelSpinning) return;
+    wheelSpinning = true;
+    wheelSpinBtn.disabled = true;
+    wheelResultTitle.textContent = 'Girando…';
+    wheelResultDesc.textContent = 'El destino está eligiendo nuestra próxima cita.';
+
+    const startAngle = wheelAngle;
+    const extraTurns = 4 + Math.random() * 2.5;
+    const targetAngle = startAngle + extraTurns * Math.PI * 2 + Math.random() * Math.PI * 2;
+    const duration = prefersReduced ? 400 : 3400;
+    const startTime = performance.now();
+
+    function frame(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      wheelAngle = startAngle + (targetAngle - startAngle) * eased;
+      drawWheel(wheelAngle);
+
+      const seg = getWheelWinner(wheelAngle);
+      if (seg !== lastTickSeg && t < 0.96) {
+        lastTickSeg = seg;
+        if (sound.enabled) {
+          const ctx = sound.ensure();
+          if (ctx) sound.tone(1100, ctx.currentTime, 0.04, 0.05);
+        }
+      }
+
+      if (t < 1) {
+        window.requestAnimationFrame(frame);
+      } else {
+        wheelSpinning = false;
+        wheelSpinBtn.disabled = false;
+        const winner = DATE_PLANS[getWheelWinner(wheelAngle)];
+        wheelResultTitle.textContent = winner.label;
+        wheelResultDesc.textContent = winner.desc;
+        const audioCtx = sound.ensure();
+        if (audioCtx) {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            sound.tone(f, audioCtx.currentTime + idx * 0.075, 0.5, 0.14);
+          });
+        }
+        if (!prefersReduced) launchFireworksShow(2);
+      }
+    }
+
+    window.requestAnimationFrame(frame);
+  });
+
+  // Frasco de Deseos 2027 (localStorage)
+  const WISHES_KEY = 'navidad_contigo_wishes_v1';
+  const DEFAULT_WISHES = [
+    { id: 'w1', text: 'Celebrar muchas más Navidades juntos', done: false },
+    { id: 'w2', text: 'Tener nuestra primera cita bajo las estrellas', done: false },
+  ];
+
+  function loadWishes() {
+    try {
+      const raw = window.localStorage.getItem(WISHES_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.slice(0, 30);
+      }
+    } catch {
+      // Sin acceso a localStorage
+    }
+    return DEFAULT_WISHES.map((w) => ({ ...w }));
+  }
+
+  let wishes = loadWishes();
+  const wishForm = document.getElementById('wish-form');
+  const wishInput = document.getElementById('wish-input');
+  const wishListEl = document.getElementById('wish-list');
+  const wishCountEl = document.getElementById('wish-count');
+
+  function saveWishes() {
+    try {
+      window.localStorage.setItem(WISHES_KEY, JSON.stringify(wishes));
+    } catch {
+      // Sin acceso a localStorage
+    }
+  }
+
+  function addWish(text) {
+    const clean = String(text || '').trim().slice(0, 140);
+    if (!clean) return;
+    wishes.unshift({ id: `w_${Date.now()}_${Math.random().toString(16).slice(2, 6)}`, text: clean, done: false });
+    if (wishes.length > 30) wishes = wishes.slice(0, 30);
+    saveWishes();
+    renderWishes();
+    const audioCtx = sound.ensure();
+    if (audioCtx) sound.tone(783.99, audioCtx.currentTime, 0.45, 0.12);
+  }
+
+  function renderWishes() {
+    wishListEl.innerHTML = '';
+    const doneCount = wishes.filter((w) => w.done).length;
+    wishCountEl.textContent =
+      wishes.length === 1
+        ? `1 deseo guardado · ${doneCount} cumplido`
+        : `${wishes.length} deseos guardados · ${doneCount} cumplidos`;
+
+    if (wishes.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'wish-empty';
+      empty.textContent = 'Aún no hay deseos aquí. ¡Escribe el primero para 2027!';
+      wishListEl.appendChild(empty);
+      return;
+    }
+
+    wishes.forEach((w) => {
+      const li = document.createElement('li');
+      li.className = 'wish-item' + (w.done ? ' is-done' : '');
+
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'wish-toggle';
+      toggle.setAttribute('aria-pressed', String(w.done));
+
+      const check = document.createElement('span');
+      check.className = 'wish-check';
+      check.setAttribute('aria-hidden', 'true');
+      check.textContent = w.done ? '✓' : '';
+
+      const txt = document.createElement('span');
+      txt.className = 'wish-text';
+      txt.textContent = w.text;
+
+      toggle.appendChild(check);
+      toggle.appendChild(txt);
+      toggle.addEventListener('click', () => {
+        w.done = !w.done;
+        saveWishes();
+        renderWishes();
+        if (w.done) {
+          const audioCtx = sound.ensure();
+          if (audioCtx) sound.tone(1046.5, audioCtx.currentTime, 0.4, 0.12);
+        }
+      });
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'wish-remove';
+      remove.setAttribute('aria-label', `Eliminar deseo: ${w.text}`);
+      remove.textContent = '×';
+      remove.addEventListener('click', () => {
+        wishes = wishes.filter((item) => item.id !== w.id);
+        saveWishes();
+        renderWishes();
+      });
+
+      li.appendChild(toggle);
+      li.appendChild(remove);
+      wishListEl.appendChild(li);
+    });
+  }
+
+  wishForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    addWish(wishInput.value);
+    wishInput.value = '';
+  });
+
+  document.querySelectorAll('.wish-chip').forEach((chip) => {
+    chip.addEventListener('click', () => addWish(chip.getAttribute('data-wish')));
   });
 
   // Inicialización
   setBloomUI();
+  renderActiveReason();
+  renderReasonsGrid();
+  renderCoupons();
+  renderPromises();
+  renderScratchCards();
+  renderEnvelopes();
+  renderMusicKeys();
+  drawWheel(wheelAngle);
+  renderWishes();
   renderStepsRail();
   renderPreludeCard();
   renderLetterText();

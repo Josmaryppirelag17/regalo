@@ -343,12 +343,261 @@
       </section>
 
       <!-- =====================================================
-           CAPÍTULO 03: CUATRO PRELUDIOS (UNO POR UNO)
+           CAPÍTULO 03: 20 RAZONES PARA AMARTE
+           ===================================================== -->
+      <section id="veinte-razones" class="reasons-section">
+        <div class="container container--narrow">
+          <header class="section-header">
+            <p class="section-kicker section-kicker--dark">Capítulo 03 · 20 Razones</p>
+            <h2 class="section-title section-title--dark">Veinte razones por las que me enamoré de ti</h2>
+            <p class="section-lead section-lead--dark">
+              Cada una guarda un pedacito de lo que haces sentir en mi vida desde que llegaste.
+            </p>
+          </header>
+
+          <div class="reasons-toolbar">
+            <p id="reasons-counter" class="reasons-counter">Razón 01 de 20</p>
+            <button id="btn-toggle-reasons-view" class="link-underline" type="button">
+              Ver las 20 juntas
+            </button>
+          </div>
+
+          <!-- Vista individual (tarjeta interactiva) -->
+          <div id="reasons-deck" class="reasons-deck">
+            <div id="reason-active-card" class="reason-spotlight">
+              <p id="reason-number" class="reason-spotlight-num">01</p>
+              <p id="reason-text" class="reason-spotlight-text"></p>
+              <div class="reason-progress-track" aria-hidden="true">
+                <div id="reason-progress-fill" class="reason-progress-fill"></div>
+              </div>
+            </div>
+
+            <div class="reasons-controls">
+              <button id="btn-reason-prev" class="btn-outline-dark" type="button">Anterior</button>
+              <button id="btn-reason-random" class="btn-gold" type="button">Razón sorpresa</button>
+              <button id="btn-reason-next" class="btn-primary-ruby" type="button">Siguiente</button>
+            </div>
+          </div>
+
+          <!-- Vista completa (cuadrícula de 20 tarjetas) -->
+          <div id="reasons-grid" class="reasons-grid hidden"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           CAPÍTULO 04: MOMENTOS ROMÁNTICOS INTERACTIVOS
+           ===================================================== -->
+      <section id="momentos-romanticos" class="romance-section velvet-stage">
+        <div class="container">
+          <header class="section-header">
+            <p class="section-kicker section-kicker--light">Capítulo 04 · Entre Nosotros</p>
+            <h2 class="section-title section-title--light">Pequeñas promesas y abrazos</h2>
+            <p class="section-lead section-lead--light">
+              Un rincón hecho para recordar que esta es apenas la primera de muchas Navidades a tu lado.
+            </p>
+          </header>
+
+          <!-- Abrazo interactivo con anillo de latido -->
+          <div class="hug-panel">
+            <div class="hug-stage" id="hug-stage">
+              <div id="hug-hearts-layer" class="hug-hearts-layer" aria-hidden="true"></div>
+              <button
+                id="btn-hug-hold"
+                class="hug-heart-btn"
+                type="button"
+                aria-label="Mantén presionado o toca para enviar un abrazo"
+              >
+                <svg class="hug-ring" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="hug-ring-bg" cx="60" cy="60" r="52" />
+                  <circle id="hug-ring-fill" class="hug-ring-fill" cx="60" cy="60" r="52" />
+                </svg>
+                <svg class="hug-heart-icon" width="44" height="44" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 21.35 10.55 20.03C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z" />
+                </svg>
+              </button>
+            </div>
+            <div class="hug-copy">
+              <p class="section-kicker section-kicker--light">Abrazo a distancia</p>
+              <h3 class="hug-title">Mantén presionado el corazón</h3>
+              <p id="hug-message" class="hug-message">
+                Cada vez que lo presiones o lo toques, te mando uno de esos abrazos largos que quitan el frío.
+              </p>
+              <p id="hug-counter" class="hug-counter">Abrazos enviados · 0</p>
+            </div>
+          </div>
+
+          <!-- Cupones de nuestra primera Navidad -->
+          <div class="coupons-block">
+            <div class="coupons-head">
+              <div>
+                <h3 class="coupons-title">Cupones de nuestra primera Navidad</h3>
+                <p class="coupons-sub">Toca cualquiera para guardarlo y canjearlo conmigo cuando quieras.</p>
+              </div>
+              <button id="btn-reset-coupons" class="text-action-btn" type="button">Restaurar cupones</button>
+            </div>
+            <div id="coupons-grid" class="coupons-grid"></div>
+          </div>
+
+          <!-- Cápsula de 4 promesas -->
+          <div class="promises-block">
+            <h3 class="coupons-title" style="text-align:center;">Promesas para nuestra historia</h3>
+            <p class="coupons-sub" style="text-align:center;margin-bottom:1.5rem;">
+              Toca cada sello dorado para descubrir una promesa.
+            </p>
+            <div id="promises-grid" class="promises-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           CAPÍTULO 05: RASCA Y DESCUBRE + SOBRES "ÁBRELO CUANDO…"
+           ===================================================== -->
+      <section id="detalles-oro" class="details-section">
+        <div class="container">
+          <header class="section-header">
+            <p class="section-kicker section-kicker--dark">Capítulo 05 · Detalles de Oro</p>
+            <h2 class="section-title section-title--dark">Rasca, descubre y abre a tu ritmo</h2>
+            <p class="section-lead section-lead--dark">
+              Pequeños secretos guardados bajo papel dorado y sobres escritos para acompañarte en cualquier momento.
+            </p>
+          </header>
+
+          <!-- Rasca y descubre (3 tarjetas con lienzo dorado) -->
+          <div class="scratch-block">
+            <div class="subsection-head">
+              <div>
+                <h3 class="subsection-title subsection-title--dark">Tarjetas para rascar</h3>
+                <p class="subsection-sub subsection-sub--dark">
+                  Desliza tu dedo o cursor sobre el oro para revelar lo que esconden.
+                </p>
+              </div>
+              <div class="subsection-actions">
+                <button id="btn-scratch-reveal" class="link-underline" type="button">Revelar todas</button>
+                <button id="btn-scratch-reset" class="text-action-btn text-action-btn--dark" type="button">Cubrir de nuevo</button>
+              </div>
+            </div>
+            <div id="scratch-grid" class="scratch-grid"></div>
+          </div>
+
+          <!-- Sobres "Ábrelo cuando…" -->
+          <div class="envelopes-block">
+            <div class="subsection-head subsection-head--center">
+              <h3 class="subsection-title subsection-title--dark">Sobres “Ábrelo cuando…”</h3>
+              <p class="subsection-sub subsection-sub--dark">
+                Toca el sobre que necesites hoy para desplegar una nota hecha para ese instante.
+              </p>
+            </div>
+            <div id="envelopes-grid" class="envelopes-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           CAPÍTULO 06: CAJITA DE MÚSICA, RULETA Y DESEOS 2027
+           ===================================================== -->
+      <section id="melodia-y-deseos" class="playroom-section velvet-stage">
+        <div class="container">
+          <header class="section-header">
+            <p class="section-kicker section-kicker--light">Capítulo 06 · Melodía y Deseos</p>
+            <h2 class="section-title section-title--light">Juega, suena y sueña conmigo</h2>
+            <p class="section-lead section-lead--light">
+              Una cajita musical de cristal, nuestra ruleta de próximas citas y un frasco para guardar los planes que viviremos juntos.
+            </p>
+          </header>
+
+          <!-- Cajita de Música Navideña -->
+          <div class="musicbox-panel">
+            <div class="musicbox-head">
+              <div>
+                <p class="section-kicker section-kicker--light">Piano de cristal</p>
+                <h3 class="musicbox-title">Cajita de música navideña</h3>
+                <p class="musicbox-sub">
+                  Toca las teclas doradas para crear tu melodía o elige un villancico para escucharlo.
+                </p>
+              </div>
+              <div class="musicbox-controls">
+                <div class="segmented" role="group" aria-label="Melodías navideñas">
+                  <button class="seg-btn" type="button" data-song="jingle">Jingle Bells</button>
+                  <button class="seg-btn" type="button" data-song="silent">Noche de Paz</button>
+                  <button class="seg-btn" type="button" data-song="bells">Campanas</button>
+                </div>
+                <button id="btn-song-stop" class="text-action-btn hidden" type="button">Detener</button>
+              </div>
+            </div>
+            <div id="musicbox-keys" class="musicbox-keys" role="group" aria-label="Teclas de la cajita musical"></div>
+            <p id="musicbox-status" class="musicbox-status" aria-live="polite">
+              Toca cualquier tecla o elige una canción · También puedes usar las teclas A–K
+            </p>
+          </div>
+
+          <!-- Ruleta de la Próxima Cita + Cápsula de Deseos -->
+          <div class="playroom-split">
+            <!-- Ruleta Dorada -->
+            <div class="wheel-panel">
+              <p class="section-kicker section-kicker--light">Destino de hoy</p>
+              <h3 class="musicbox-title">Ruleta de nuestra próxima cita</h3>
+              <p class="musicbox-sub">
+                Gira la ruleta y guardaremos el plan que nos toque para vivirlo juntos.
+              </p>
+
+              <div class="wheel-stage">
+                <div class="wheel-pointer" aria-hidden="true"></div>
+                <canvas id="date-wheel-canvas" class="date-wheel-canvas" width="320" height="320" aria-label="Ruleta de ideas para nuestra próxima cita"></canvas>
+              </div>
+
+              <button id="btn-spin-wheel" class="btn-gold wheel-spin-btn" type="button">
+                <span>Girar ruleta</span>
+              </button>
+
+              <div id="wheel-result" class="wheel-result" role="status" aria-live="polite">
+                <p class="wheel-result-label">Plan elegido</p>
+                <p id="wheel-result-title" class="wheel-result-title">Gira para descubrirlo</p>
+                <p id="wheel-result-desc" class="wheel-result-desc">Seis planes hechos para reír, abrazarnos y crear recuerdos nuevos.</p>
+              </div>
+            </div>
+
+            <!-- Cápsula de Deseos 2027 -->
+            <div class="wishes-panel">
+              <p class="section-kicker section-kicker--light">Para nuestro próximo año</p>
+              <h3 class="musicbox-title">Frasco de deseos juntos</h3>
+              <p class="musicbox-sub">
+                Escribe algo que te haría ilusión hacer conmigo en 2027. Queda guardado aquí en tu dispositivo.
+              </p>
+
+              <form id="wish-form" class="wish-form">
+                <label class="sr-only" for="wish-input">Escribe un deseo</label>
+                <input
+                  id="wish-input"
+                  class="form-input wish-input"
+                  type="text"
+                  placeholder="Ej. Ver el atardecer en la playa contigo"
+                  maxlength="140"
+                />
+                <button class="btn-gold wish-add-btn" type="submit">
+                  <span>Guardar</span>
+                </button>
+              </form>
+
+              <div class="wish-suggestions" role="group" aria-label="Ideas rápidas de deseos">
+                <button class="wish-chip" type="button" data-wish="Un viaje juntos a la montaña">+ Viaje a la montaña</button>
+                <button class="wish-chip" type="button" data-wish="Cocinar un postre desde cero">+ Cocinar juntos</button>
+                <button class="wish-chip" type="button" data-wish="Una sesión de fotos navideñas">+ Fotos juntos</button>
+              </div>
+
+              <p id="wish-count" class="wish-count">0 deseos guardados</p>
+              <ul id="wish-list" class="wish-list"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           CAPÍTULO 07: CUATRO PRELUDIOS (UNO POR UNO)
            ===================================================== -->
       <section id="preludios" class="preludes-section">
         <div class="container container--narrow">
           <header class="section-header">
-            <p class="section-kicker section-kicker--dark">Capítulo 03 · Juegos Previos</p>
+            <p class="section-kicker section-kicker--dark">Capítulo 07 · Juegos Previos</p>
             <h2 class="section-title section-title--dark">Cuatro pequeños preludios antes de la carta</h2>
             <p class="section-lead section-lead--dark">
               Cada detalle aparece uno por uno como una llave mágica hacia la caja de regalo final.
@@ -362,7 +611,7 @@
       </section>
 
       <!-- =====================================================
-           CAPÍTULO 04: LUCES LED, CAJA DE REGALO Y CARTA
+           GRAN FINAL: LUCES LED, CAJA DE REGALO, CARTA Y RESPUESTA
            ===================================================== -->
       <section id="carta-regalo" class="gift-section velvet-stage">
         <div class="gift-ambient-glow" aria-hidden="true"></div>
@@ -372,7 +621,7 @@
             <p class="section-kicker section-kicker--light">Gran Final · Tu Regalo</p>
             <h2 class="section-title gold-foil-text">La caja de regalo y tu carta</h2>
             <p class="section-lead section-lead--light">
-              Rodeada de luces navideñas parpadeantes, guarda un mensaje especial y una lluvia de fuegos artificiales al abrirla.
+              Rodeada de luces navideñas parpadeantes, guarda un mensaje de Angel y una lluvia de fuegos artificiales al abrirla.
             </p>
           </header>
 
@@ -435,7 +684,7 @@
                 </div>
 
                 <div id="gift-unlocked-copy" class="hidden">
-                  <h3 id="gift-recipient-title" class="gift-heading">Para: Mi persona favorita</h3>
+                  <h3 id="gift-recipient-title" class="gift-heading">Para: La ingeniera de mi vida</h3>
                   <p class="gift-sub">
                     Haz clic en la caja de regalo para desatar el listón, encender los fuegos artificiales y desplegar tu carta.
                   </p>
@@ -447,7 +696,7 @@
                 </div>
               </div>
 
-              <!-- Vista: Carta Desplegada -->
+              <!-- Vista: Carta Desplegada + Respuesta por Correo -->
               <div id="letter-stage" class="letter-stage hidden">
                 <article class="letter-paper">
                   <div class="letter-inner-frame"></div>
@@ -459,7 +708,7 @@
                   <div class="letter-content">
                     <div class="letter-header">
                       <span>25 de Diciembre</span>
-                      <span id="letter-header-to">Para Mi persona favorita</span>
+                      <span id="letter-header-to">Para la ingeniera de mi vida</span>
                     </div>
 
                     <h3 id="letter-greeting" class="letter-greeting"></h3>
@@ -481,52 +730,54 @@
                   <button id="btn-more-fireworks" class="btn-gold" type="button">
                     <span>Más fuegos artificiales</span>
                   </button>
-                  <button id="btn-edit-letter" class="btn-outline-gold" type="button">
-                    <span>Personalizar carta</span>
+                  <button id="btn-toggle-reply" class="btn-outline-gold" type="button">
+                    <span>Escribirme una carta</span>
                   </button>
                   <button id="btn-close-box" class="text-action-btn" type="button">
                     <span>Cerrar caja</span>
                   </button>
                 </div>
 
-                <!-- Editor de carta personalizada -->
-                <form id="letter-form" class="letter-form hidden">
-                  <div class="form-head">
-                    <h4>Personalizar tu dedicatoria</h4>
-                    <button id="btn-cancel-edit" class="text-action-btn" type="button" aria-label="Cerrar editor">✕</button>
+                <!-- Esqueleto: Carta de respuesta hacia correo electrónico -->
+                <form id="reply-form" class="reply-card">
+                  <div class="reply-head">
+                    <div>
+                      <p class="section-kicker section-kicker--light">Tu respuesta</p>
+                      <h4 class="reply-title">Envíame una carta de regreso</h4>
+                      <p class="reply-sub">
+                        Cuando quieras decirme qué sentiste al leer esto, escríbeme aquí y llegará directo a mi correo electrónico.
+                      </p>
+                    </div>
                   </div>
 
-                  <div class="form-grid">
-                    <label class="form-field">
-                      Nombre de ella (destinataria)
-                      <input id="input-recipient" class="form-input" type="text" />
-                    </label>
-                    <label class="form-field">
-                      Tu firma (remitente)
-                      <input id="input-sender" class="form-input" type="text" />
-                    </label>
+                  <div class="reply-moods" role="group" aria-label="Cómo te hizo sentir">
+                    <button class="mood-btn is-active" type="button" data-mood="Me encantó muchísimo">Me encantó muchísimo</button>
+                    <button class="mood-btn" type="button" data-mood="Me sacaste una sonrisa">Me sacaste una sonrisa</button>
+                    <button class="mood-btn" type="button" data-mood="Quiero darte un abrazo">Quiero darte un abrazo</button>
                   </div>
 
                   <label class="form-field">
-                    Saludo inicial
-                    <input id="input-greeting" class="form-input" type="text" />
+                    Tu nombre o apodo (opcional)
+                    <input id="reply-name" class="form-input" type="text" placeholder="Ej. Tu ingeniera" maxlength="80" />
                   </label>
 
                   <label class="form-field">
-                    Mensaje de la carta
-                    <textarea id="input-body" class="form-input" rows="5"></textarea>
-                  </label>
-
-                  <label class="form-field">
-                    Despedida
-                    <input id="input-closing" class="form-input" type="text" />
+                    Tu mensaje para Angel
+                    <textarea
+                      id="reply-message"
+                      class="form-input"
+                      rows="4"
+                      placeholder="Escribe aquí tu carta de regreso..."
+                      maxlength="3500"
+                      required
+                    ></textarea>
                   </label>
 
                   <div class="form-actions">
-                    <button id="btn-restore-letter" class="link-gold-subtle" type="button">
-                      Restaurar carta original
+                    <p id="reply-feedback" class="reply-feedback" role="status" aria-live="polite"></p>
+                    <button id="btn-send-reply" class="btn-gold" type="submit">
+                      <span>Enviar al correo</span>
                     </button>
-                    <button class="btn-gold" type="submit">Guardar carta</button>
                   </div>
                 </form>
               </div>
@@ -537,7 +788,7 @@
     </main>
 
     <footer class="site-footer">
-      <p class="footer-quote">Hecho con cariño para esta Navidad</p>
+      <p class="footer-quote">Feliz primera Navidad juntos · De parte de tu Angel</p>
       <p class="footer-date">25 de Diciembre</p>
     </footer>
 
