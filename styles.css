@@ -1889,18 +1889,18 @@ h3 {
 }
 
 @keyframes led-twinkle-a {
-  0%, 100% { opacity: 0.45; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1.08); }
+  0%, 100% { opacity: 0.14; filter: brightness(0.45); transform: scale(0.86); }
+  45%, 55% { opacity: 1; filter: brightness(1.38); transform: scale(1.18); }
 }
 
 @keyframes led-twinkle-b {
-  0%, 100% { opacity: 1; transform: scale(1.06); }
-  50% { opacity: 0.35; transform: scale(0.9); }
+  0%, 100% { opacity: 1; filter: brightness(1.38); transform: scale(1.16); }
+  45%, 55% { opacity: 0.12; filter: brightness(0.4); transform: scale(0.84); }
 }
 
 @keyframes led-chase {
-  0%, 24% { opacity: 1; transform: scale(1.12); }
-  35%, 100% { opacity: 0.28; transform: scale(0.88); }
+  0%, 22% { opacity: 1; filter: brightness(1.42); transform: scale(1.2); }
+  38%, 100% { opacity: 0.12; filter: brightness(0.4); transform: scale(0.84); }
 }
 
 @keyframes letter-unfold {
@@ -2173,10 +2173,14 @@ h3 {
   .gold-foil-text,
   .snowglobe.is-shaking,
   .character-svg,
-  .hero-star,
+  .hero-star {
+    animation: none !important;
+  }
+
   .led-bulb-h,
   .led-bulb-v {
-    animation: none !important;
+    animation-duration: 2.2s !important;
+    transform: none !important;
   }
 
   html {

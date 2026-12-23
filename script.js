@@ -1593,14 +1593,15 @@
       const bulb = document.createElement('div');
       bulb.className = isHoriz ? 'led-bulb-h' : 'led-bulb-v';
       bulb.style.backgroundColor = color;
-      bulb.style.boxShadow = `0 0 8px 2px ${color}, 0 0 18px 4px ${color}88`;
+      bulb.style.boxShadow = `inset 0 0 3px #fffdf9, 0 0 10px 3px ${color}, 0 0 22px 6px ${color}99`;
       if (ledMode === 'steady') {
         bulb.style.opacity = '0.96';
+        bulb.style.animation = 'none';
       } else if (ledMode === 'chase') {
-        bulb.style.animation = `led-chase 1.8s ease-in-out ${(i % 4) * 0.45}s infinite`;
+        bulb.style.animation = `led-chase 1.4s ease-in-out ${(i % 4) * 0.35}s infinite`;
       } else {
         const anim = i % 2 === 0 ? 'led-twinkle-a' : 'led-twinkle-b';
-        bulb.style.animation = `${anim} ${1.6 + (i % 5) * 0.25}s ease-in-out ${(i % 6) * 0.18}s infinite`;
+        bulb.style.animation = `${anim} ${0.95 + (i % 4) * 0.18}s ease-in-out ${(i % 5) * 0.12}s infinite`;
       }
       node.appendChild(cap);
       node.appendChild(bulb);
