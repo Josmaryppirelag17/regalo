@@ -1339,6 +1339,89 @@ h3 {
   color: #230309;
 }
 
+/* Countdown lock panel inside LED frame */
+.gift-countdown-lock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2.5rem 1.25rem;
+  max-width: 38rem;
+  margin: 0 auto;
+}
+
+.gift-lock-emblem {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1px solid rgba(243, 220, 152, 0.55);
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.22), rgba(42, 4, 12, 0.85));
+  color: var(--champagne);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+}
+
+.gift-lock-heading {
+  margin-top: 0.65rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 3.2vw, 2rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ivory);
+}
+
+.gift-lock-message {
+  margin-top: 1rem;
+  font-family: var(--font-editorial);
+  font-size: 1.2rem;
+  font-style: italic;
+  line-height: 1.6;
+  color: rgba(248, 242, 231, 0.9);
+}
+
+.gift-mini-countdown {
+  margin-top: 1.75rem;
+  width: 100%;
+  max-width: 26rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 1rem 0.5rem;
+  border-top: 1px solid rgba(212, 175, 55, 0.3);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.gift-mini-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gift-mini-num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.45rem, 5vw, 2.2rem);
+  line-height: 1;
+  color: var(--champagne);
+}
+
+.gift-mini-label {
+  margin-top: 0.35rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(248, 242, 231, 0.72);
+}
+
+.gift-lock-footnote {
+  margin-top: 1.25rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: rgba(243, 220, 152, 0.82);
+}
+
 /* Gift box centerpiece */
 .gift-box-stage {
   display: flex;
@@ -2230,265 +2313,6 @@ h3 {
 }
 
 /* =====================================================
- * CAPÍTULO 04: ABRAZO, CUPONES Y PROMESAS
- * ===================================================== */
-.romance-section {
-  position: relative;
-  overflow: hidden;
-  padding: 4.5rem 0;
-}
-
-.hug-panel {
-  margin-top: 2.75rem;
-  display: grid;
-  grid-template-columns: 1fr;
-  align-items: center;
-  gap: 1.75rem;
-  border: 1px solid rgba(212, 175, 55, 0.32);
-  background: rgba(29, 3, 8, 0.78);
-  padding: 2rem 1.25rem;
-  text-align: center;
-}
-
-.hug-stage {
-  position: relative;
-  display: flex;
-  min-height: 164px;
-  align-items: center;
-  justify-content: center;
-}
-
-.hug-hearts-layer {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-}
-
-.floating-heart {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  font-size: 1.15rem;
-  color: #ff6b85;
-  pointer-events: none;
-  animation: heart-rise 1.35s ease-out forwards;
-}
-
-.hug-heart-btn {
-  position: relative;
-  display: flex;
-  width: 132px;
-  height: 132px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  background: radial-gradient(circle, rgba(196, 30, 58, 0.32), rgba(42, 4, 12, 0.85));
-  color: #ff5b76;
-  cursor: pointer;
-  user-select: none;
-  touch-action: manipulation;
-  transition: transform 140ms ease, box-shadow 200ms ease;
-}
-
-.hug-heart-btn:hover {
-  box-shadow: 0 0 32px rgba(243, 220, 152, 0.25);
-}
-
-.hug-heart-btn.is-pressing {
-  transform: scale(0.94);
-  box-shadow: 0 0 42px rgba(255, 91, 118, 0.45);
-}
-
-.hug-ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-
-.hug-ring-bg {
-  fill: none;
-  stroke: rgba(243, 220, 152, 0.16);
-  stroke-width: 4;
-}
-
-.hug-ring-fill {
-  fill: none;
-  stroke: var(--champagne);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-dasharray: 326.73;
-  stroke-dashoffset: 326.73;
-  transition: stroke-dashoffset 80ms linear;
-}
-
-.hug-heart-icon {
-  position: relative;
-  z-index: 2;
-  transition: transform 180ms ease;
-}
-
-.hug-heart-btn.is-pressing .hug-heart-icon {
-  transform: scale(1.18);
-  color: var(--champagne);
-}
-
-.hug-title {
-  margin-top: 0.45rem;
-  font-family: var(--font-display);
-  font-size: 1.7rem;
-  font-weight: 500;
-  color: var(--ivory);
-}
-
-.hug-message {
-  margin-top: 0.6rem;
-  font-family: var(--font-editorial);
-  font-size: 1.2rem;
-  font-style: italic;
-  line-height: 1.5;
-  color: rgba(248, 242, 231, 0.9);
-}
-
-.hug-counter {
-  margin-top: 0.75rem;
-  font-size: 0.74rem;
-  letter-spacing: 0.18em;
-  color: var(--champagne);
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Cupones de amor */
-.coupons-block {
-  margin-top: 3.5rem;
-}
-
-.coupons-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
-}
-
-.coupons-title {
-  font-family: var(--font-display);
-  font-size: 1.65rem;
-  font-weight: 500;
-  color: var(--ivory);
-}
-
-.coupons-sub {
-  margin-top: 0.3rem;
-  font-family: var(--font-editorial);
-  font-size: 1.1rem;
-  color: rgba(248, 242, 231, 0.78);
-}
-
-.coupons-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
-
-.coupon-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.85rem;
-  border: 1px dashed rgba(243, 220, 152, 0.55);
-  background: rgba(58, 8, 19, 0.72);
-  padding: 1.25rem 1.35rem;
-  text-align: left;
-  color: var(--ivory);
-  cursor: pointer;
-  transition: border-color 180ms ease, background-color 180ms ease, transform 140ms ease;
-}
-
-.coupon-card:hover {
-  border-color: var(--champagne);
-  transform: translateY(-2px);
-}
-
-.coupon-card.is-redeemed {
-  border-style: solid;
-  border-color: var(--gold);
-  background: rgba(212, 175, 55, 0.14);
-}
-
-.coupon-title {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  color: var(--champagne);
-}
-
-.coupon-desc {
-  font-size: 0.85rem;
-  line-height: 1.5;
-  color: rgba(248, 242, 231, 0.86);
-}
-
-.coupon-status {
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--champagne);
-}
-
-/* Cápsula de promesas */
-.promises-block {
-  margin-top: 3.5rem;
-}
-
-.promises-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
-
-.promise-card {
-  border: 1px solid rgba(212, 175, 55, 0.34);
-  background: rgba(29, 3, 8, 0.72);
-  padding: 1.35rem;
-  text-align: center;
-  cursor: pointer;
-  color: var(--ivory);
-  transition: border-color 180ms ease, background-color 180ms ease;
-}
-
-.promise-card:hover {
-  border-color: var(--champagne);
-}
-
-.promise-card.is-open {
-  background: rgba(155, 27, 48, 0.3);
-  border-color: var(--gold);
-}
-
-.promise-label {
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
-  color: var(--champagne);
-  text-transform: uppercase;
-}
-
-.promise-text {
-  margin-top: 0.65rem;
-  font-family: var(--font-editorial);
-  font-size: 1.15rem;
-  font-style: italic;
-  line-height: 1.48;
-  color: var(--ivory);
-}
-
-/* =====================================================
  * CARTA DE RESPUESTA (ESQUELETO CORREO ELECTRÓNICO)
  * ===================================================== */
 .reply-card {
@@ -2551,20 +2375,8 @@ h3 {
   color: #ff99aa;
 }
 
-@keyframes heart-rise {
-  0% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(0.75);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - 115px)) scale(1.3);
-  }
-}
-
 @media (min-width: 640px) {
-  .reasons-section,
-  .romance-section {
+  .reasons-section {
     padding: 7rem 0;
   }
 
@@ -2576,280 +2388,18 @@ h3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .hug-panel {
-    grid-template-columns: 180px 1fr;
-    text-align: left;
-    padding: 2.5rem 3rem;
-  }
-
-  .coupons-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .promises-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .reply-card {
     padding: 2rem 2.25rem;
   }
 }
 
-@media (min-width: 1024px) {
-  .coupons-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .promises-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 /* =====================================================
- * CAPÍTULO 05: RASCA Y DESCUBRE + SOBRES "ÁBRELO CUANDO…"
- * ===================================================== */
-.details-section {
-  position: relative;
-  z-index: 10;
-  background: var(--alabaster);
-  color: var(--ink);
-  padding: 5.5rem 0;
-}
-
-.subsection-head {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-bottom: 1.75rem;
-}
-
-.subsection-head--center {
-  align-items: center;
-  text-align: center;
-}
-
-.subsection-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.4rem, 2.5vw, 1.85rem);
-  font-weight: 500;
-  line-height: 1.2;
-}
-
-.subsection-title--dark {
-  color: var(--ink);
-}
-
-.subsection-sub {
-  margin-top: 0.35rem;
-  font-size: 0.92rem;
-  line-height: 1.55;
-  max-width: 58ch;
-}
-
-.subsection-sub--dark {
-  color: var(--ink-muted);
-}
-
-.subsection-actions {
-  display: flex;
-  align-items: center;
-  gap: 1.1rem;
-  flex-wrap: wrap;
-}
-
-.text-action-btn--dark {
-  color: var(--ink-muted);
-}
-
-.text-action-btn--dark:hover {
-  color: var(--ruby);
-}
-
-.scratch-block {
-  margin-top: 0.5rem;
-}
-
-.scratch-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.25rem;
-}
-
-.scratch-card {
-  position: relative;
-  min-height: 210px;
-  border: 1px solid var(--border-warm);
-  background: var(--ivory);
-  overflow: hidden;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.scratch-secret {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  min-height: 210px;
-  padding: 2rem 1.5rem;
-  gap: 0.65rem;
-}
-
-.scratch-kicker {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--gold-text);
-}
-
-.scratch-message {
-  font-family: var(--font-editorial);
-  font-size: 1.35rem;
-  font-style: italic;
-  line-height: 1.45;
-  color: var(--ink);
-}
-
-.scratch-footer {
-  font-size: 0.75rem;
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.scratch-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: grab;
-  touch-action: none;
-  transition: opacity 420ms ease;
-}
-
-.scratch-canvas:active {
-  cursor: grabbing;
-}
-
-.scratch-canvas.is-revealed {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Sobres "Ábrelo cuando…" */
-.envelopes-block {
-  margin-top: 4.5rem;
-  padding-top: 3.5rem;
-  border-top: 1px solid rgba(138, 98, 18, 0.22);
-}
-
-.envelopes-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.25rem;
-}
-
-.envelope-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 196px;
-  border: 1px solid var(--border-warm);
-  background: var(--ivory);
-  padding: 1.6rem 1.4rem;
-  text-align: left;
-  cursor: pointer;
-  color: var(--ink);
-  transition: border-color 180ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease;
-}
-
-.envelope-card:hover {
-  border-color: var(--gold-deep);
-  transform: translateY(-2px);
-}
-
-.envelope-card.is-open {
-  background: #fff9ef;
-  border-color: var(--ruby);
-}
-
-.envelope-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.envelope-label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--gold-text);
-}
-
-.envelope-seal {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--ruby);
-  color: var(--champagne);
-  font-size: 0.78rem;
-  flex-shrink: 0;
-  transition: background-color 180ms ease, transform 220ms ease;
-}
-
-.envelope-card.is-open .envelope-seal {
-  background: var(--gold);
-  color: var(--velvet);
-  transform: rotate(15deg);
-}
-
-.envelope-title {
-  margin-top: 0.85rem;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 500;
-  color: var(--ink);
-}
-
-.envelope-body {
-  margin-top: 0.75rem;
-  font-family: var(--font-editorial);
-  font-size: 1.15rem;
-  font-style: italic;
-  line-height: 1.5;
-  color: var(--ink-muted);
-}
-
-.envelope-card.is-open .envelope-body {
-  color: var(--ink);
-}
-
-/* =====================================================
- * CAPÍTULO 06: CAJITA DE MÚSICA, RULETA Y DESEOS 2027
+ * CAPÍTULO 04: RULETA Y DESEOS 2027
  * ===================================================== */
 .playroom-section {
   position: relative;
   z-index: 10;
   padding: 5.5rem 0;
-}
-
-.musicbox-panel {
-  border: 1px solid rgba(212, 175, 55, 0.36);
-  background: rgba(29, 3, 8, 0.72);
-  padding: 1.75rem 1.25rem;
-}
-
-.musicbox-head {
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
 }
 
 .musicbox-title {
@@ -2867,81 +2417,9 @@ h3 {
   color: rgba(248, 242, 231, 0.8);
 }
 
-.musicbox-controls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.musicbox-keys {
-  margin-top: 1.75rem;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.6rem;
-}
-
-.music-key {
-  position: relative;
-  min-height: 104px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.35rem;
-  padding: 0.85rem 0.45rem;
-  border: 1px solid rgba(212, 175, 55, 0.4);
-  background: linear-gradient(180deg, rgba(255, 253, 249, 0.96) 0%, rgba(243, 220, 152, 0.9) 100%);
-  color: var(--velvet);
-  cursor: pointer;
-  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease, filter 140ms ease;
-}
-
-.music-key::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 6px;
-  height: 28px;
-  background: linear-gradient(180deg, var(--ruby) 0%, var(--gold) 100%);
-  opacity: 0.7;
-}
-
-.music-key:hover {
-  filter: brightness(1.04);
-}
-
-.music-key.is-playing,
-.music-key:active {
-  transform: translateY(3px);
-  background: linear-gradient(180deg, var(--gold) 0%, var(--champagne) 100%);
-  border-color: var(--ivory);
-}
-
-.music-key-note {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.music-key-hint {
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  color: rgba(42, 4, 12, 0.65);
-}
-
-.musicbox-status {
-  margin-top: 1.15rem;
-  text-align: center;
-  font-size: 0.8rem;
-  color: rgba(243, 220, 152, 0.88);
-}
-
 /* Split: Ruleta + Frasco de Deseos */
 .playroom-split {
-  margin-top: 2rem;
+  margin-top: 2.5rem;
   display: grid;
   grid-template-columns: 1fr;
   gap: 2rem;
@@ -3157,43 +2635,13 @@ h3 {
 }
 
 @media (min-width: 640px) {
-  .details-section,
   .playroom-section {
     padding: 7rem 0;
   }
 
-  .subsection-head {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-  }
-
-  .subsection-head--center {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .scratch-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .envelopes-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .musicbox-panel,
   .wheel-panel,
   .wishes-panel {
     padding: 2.25rem 2.25rem;
-  }
-
-  .musicbox-keys {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 0.55rem;
-  }
-
-  .music-key {
-    min-height: 128px;
   }
 
   .wish-form {
@@ -3207,16 +2655,6 @@ h3 {
 }
 
 @media (min-width: 1024px) {
-  .musicbox-head {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-  }
-
-  .envelopes-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .playroom-split {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
   }

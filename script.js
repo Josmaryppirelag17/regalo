@@ -543,26 +543,70 @@
   const cdMinutes = document.getElementById('cd-minutes');
   const cdSeconds = document.getElementById('cd-seconds');
 
+  const gcdDays = document.getElementById('gcd-days');
+  const gcdHours = document.getElementById('gcd-hours');
+  const gcdMinutes = document.getElementById('gcd-minutes');
+  const gcdSeconds = document.getElementById('gcd-seconds');
+
+  let isChristmasUnlocked = false;
+  let wasGiftLockedByTime = false;
+  let onGiftTimeChange = () => {};
+
   function updateCountdown() {
     const now = new Date();
-    if (now.getMonth() === 11 && now.getDate() === 25) {
+    // La carta se desbloquea desde el 25 de diciembre a las 00:00:00 hasta terminar diciembre
+    const arrived = now.getMonth() === 11 && now.getDate() >= 25;
+
+    if (arrived) {
       cdRunning.classList.add('hidden');
       cdArrived.classList.remove('hidden');
+      const transitioning = !isChristmasUnlocked && wasGiftLockedByTime;
+      isChristmasUnlocked = true;
+      onGiftTimeChange();
+      if (transitioning) {
+        if (sound.enabled) sound.fanfare();
+        if (!prefersReduced) launchFireworksShow(5);
+      }
       return;
     }
+
+    const target = new Date(now.getFullYear(), 11, 25, 0, 0, 0);
+    const diff = Math.max(0, target.getTime() - now.getTime());
+    if (diff <= 0) {
+      cdRunning.classList.add('hidden');
+      cdArrived.classList.remove('hidden');
+      const transitioning = !isChristmasUnlocked && wasGiftLockedByTime;
+      isChristmasUnlocked = true;
+      onGiftTimeChange();
+      if (transitioning) {
+        if (sound.enabled) sound.fanfare();
+        if (!prefersReduced) launchFireworksShow(5);
+      }
+      return;
+    }
+
+    wasGiftLockedByTime = true;
+    isChristmasUnlocked = false;
     cdRunning.classList.remove('hidden');
     cdArrived.classList.add('hidden');
 
-    let target = new Date(now.getFullYear(), 11, 25, 0, 0, 0);
-    if (now.getTime() > target.getTime()) {
-      target = new Date(now.getFullYear() + 1, 11, 25, 0, 0, 0);
-    }
-    const diff = Math.max(0, target.getTime() - now.getTime());
     const pad = (n) => String(n).padStart(2, '0');
-    cdDays.textContent = pad(Math.floor(diff / 86400000));
-    cdHours.textContent = pad(Math.floor((diff / 3600000) % 24));
-    cdMinutes.textContent = pad(Math.floor((diff / 60000) % 60));
-    cdSeconds.textContent = pad(Math.floor((diff / 1000) % 60));
+    const dd = pad(Math.floor(diff / 86400000));
+    const hh = pad(Math.floor((diff / 3600000) % 24));
+    const mm = pad(Math.floor((diff / 60000) % 60));
+    const ss = pad(Math.floor((diff / 1000) % 60));
+
+    cdDays.textContent = dd;
+    cdHours.textContent = hh;
+    cdMinutes.textContent = mm;
+    cdSeconds.textContent = ss;
+
+    if (gcdDays) gcdDays.textContent = dd;
+    if (gcdHours) gcdHours.textContent = hh;
+    if (gcdMinutes) gcdMinutes.textContent = mm;
+    if (gcdSeconds) gcdSeconds.textContent = ss;
+
+    onGiftTimeChange();
   }
   updateCountdown();
   window.setInterval(updateCountdown, 1000);
@@ -1598,6 +1642,8 @@
   let boxStage = 'closed';
 
   const giftSeal = document.getElementById('gift-seal');
+  const giftCountdownLockEl = document.getElementById('gift-countdown-lock');
+  const giftLockPreludesStatus = document.getElementById('gift-lock-preludes-status');
   const giftLockedCopy = document.getElementById('gift-locked-copy');
   const giftUnlockedCopy = document.getElementById('gift-unlocked-copy');
   const giftProgressText = document.getElementById('gift-progress-text');
@@ -1616,10 +1662,32 @@
   }
 
   function isGiftUnlocked() {
-    return completedSteps >= 4 || giftUnlockedDirect;
+    return isChristmasUnlocked && (completedSteps >= 4 || giftUnlockedDirect);
   }
 
   function updateGiftLockUI() {
+    if (!isChristmasUnlocked) {
+      giftCountdownLockEl.classList.remove('hidden');
+      giftStageEl.classList.add('hidden');
+      letterStageEl.classList.add('hidden');
+      if (giftLockPreludesStatus) {
+        giftLockPreludesStatus.textContent =
+          completedSteps >= 4
+            ? 'Ya completaste los 4 preludios · Solo espera a que el reloj llegue a cero.'
+            : 'Se desbloqueará automáticamente el 25 de diciembre a las 12:00 a. m.';
+      }
+      return;
+    }
+
+    giftCountdownLockEl.classList.add('hidden');
+    if (boxStage === 'open') {
+      giftStageEl.classList.add('hidden');
+      letterStageEl.classList.remove('hidden');
+    } else {
+      giftStageEl.classList.remove('hidden');
+      letterStageEl.classList.add('hidden');
+    }
+
     const unlocked = isGiftUnlocked();
     giftProgressText.textContent = `Llevas ${completedSteps} de 4 juegos previos completados.`;
     giftLockedCopy.classList.toggle('hidden', unlocked);
@@ -1629,7 +1697,10 @@
       : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
   }
 
+  onGiftTimeChange = updateGiftLockUI;
+
   function openGiftBox() {
+    if (!isChristmasUnlocked) return;
     if (!isGiftUnlocked()) {
       sound.chime([392, 349.23], 0.08, 0.14);
       return;
@@ -1656,6 +1727,7 @@
   });
 
   document.getElementById('btn-unlock-direct').addEventListener('click', () => {
+    if (!isChristmasUnlocked) return;
     giftUnlockedDirect = true;
     sound.fanfare();
     updateGiftLockUI();
@@ -1867,629 +1939,8 @@
   });
 
   /* -------------------------------------------------------------------
-   * 11. ABRAZO A DISTANCIA, CUPONES Y PROMESAS ROMÁNTICAS
+   * 11. RULETA DE CITAS Y FRASCO DE DESEOS 2027
    * ------------------------------------------------------------------- */
-  const hugBtn = document.getElementById('btn-hug-hold');
-  const hugRing = document.getElementById('hug-ring-fill');
-  const hugLayer = document.getElementById('hug-hearts-layer');
-  const hugMsg = document.getElementById('hug-message');
-  const hugCounterEl = document.getElementById('hug-counter');
-  const HUG_CIRCUMFERENCE = 326.73;
-  const HUG_MESSAGES = [
-    '¡Abrazo recibido! Si pudiera, te abrazaba así de fuerte toda la noche.',
-    'Gracias por ese abrazo. Ya se sintió más cerquita tu corazón.',
-    'Este abrazo vale por diez besos y una tarde entera riendo juntos.',
-    'Guardo este abrazo para nuestra próxima cita de verdad.',
-  ];
-  let hugCount = 0;
-  let hugProgress = 0;
-  let hugInterval = null;
-
-  function spawnFloatingHearts(amount) {
-    const glyphs = ['♥', '✦', '♡'];
-    for (let i = 0; i < amount; i++) {
-      const span = document.createElement('span');
-      span.className = 'floating-heart';
-      span.textContent = glyphs[i % glyphs.length];
-      const dx = Math.round((Math.random() - 0.5) * 140);
-      span.style.setProperty('--dx', `${dx}px`);
-      span.style.color = i % 2 === 0 ? '#ff6b85' : '#f3dc98';
-      span.style.animationDelay = `${i * 0.05}s`;
-      hugLayer.appendChild(span);
-      window.setTimeout(() => span.remove(), 1450);
-    }
-  }
-
-  function finishHug() {
-    hugCount += 1;
-    hugCounterEl.textContent = `Abrazos enviados · ${hugCount}`;
-    hugMsg.textContent = HUG_MESSAGES[(hugCount - 1) % HUG_MESSAGES.length];
-    spawnFloatingHearts(8);
-    sound.chime([523.25, 659.25, 783.99, 1046.5], 0.06, 0.16);
-    hugProgress = 0;
-    hugRing.style.strokeDashoffset = String(HUG_CIRCUMFERENCE);
-  }
-
-  function startHugPress() {
-    hugBtn.classList.add('is-pressing');
-    if (hugInterval) window.clearInterval(hugInterval);
-    hugInterval = window.setInterval(() => {
-      hugProgress = Math.min(100, hugProgress + 6);
-      const offset = HUG_CIRCUMFERENCE * (1 - hugProgress / 100);
-      hugRing.style.strokeDashoffset = String(offset);
-      if (hugProgress >= 100) {
-        window.clearInterval(hugInterval);
-        hugInterval = null;
-        hugBtn.classList.remove('is-pressing');
-        finishHug();
-      }
-    }, 35);
-  }
-
-  function stopHugPress() {
-    hugBtn.classList.remove('is-pressing');
-    if (hugInterval) {
-      window.clearInterval(hugInterval);
-      hugInterval = null;
-    }
-    if (hugProgress > 0 && hugProgress < 100) {
-      // Un toque rápido también regala un mini abrazo
-      if (hugProgress < 25) spawnFloatingHearts(3);
-      hugProgress = 0;
-      hugRing.style.strokeDashoffset = String(HUG_CIRCUMFERENCE);
-    }
-  }
-
-  hugBtn.addEventListener('pointerdown', startHugPress);
-  window.addEventListener('pointerup', stopHugPress);
-  hugBtn.addEventListener('pointerleave', stopHugPress);
-  hugBtn.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      finishHug();
-    }
-  });
-
-  // Cupones canjeables
-  const COUPONS_KEY = 'navidad_contigo_coupons_v1';
-  const COUPONS = [
-    { id: 'cita', title: 'Una cita bajo las estrellas', desc: 'Una noche tranquila hablando de todo mientras miramos el cielo juntos.' },
-    { id: 'abrazos', title: 'Abrazos ilimitados', desc: 'Válido en cualquier momento en que necesites sentir mi calma cerca.' },
-    { id: 'peli', title: 'Película + manta', desc: 'Tú eliges la película, yo llevo los antojos y toda la atención del mundo.' },
-    { id: 'cena', title: 'Cena especial hecha para ti', desc: 'Una noche dedicada a consentirte y celebrar cada paso que das.' },
-    { id: 'paseo', title: 'Paseo de la mano', desc: 'Sin prisa, con muchas risas y fotos bonitas para guardar.' },
-    { id: 'deseo', title: 'Un deseo libre', desc: 'Lo que tú sueñes o quieras vivir conmigo como nuestra primera vez.' },
-  ];
-
-  function loadRedeemed() {
-    try {
-      const raw = window.localStorage.getItem(COUPONS_KEY);
-      if (raw) return new Set(JSON.parse(raw));
-    } catch {
-      // Sin acceso
-    }
-    return new Set();
-  }
-  let redeemed = loadRedeemed();
-  const couponsGridEl = document.getElementById('coupons-grid');
-
-  function renderCoupons() {
-    couponsGridEl.innerHTML = '';
-    COUPONS.forEach((cp) => {
-      const isRedeemed = redeemed.has(cp.id);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'coupon-card' + (isRedeemed ? ' is-redeemed' : '');
-      const t = document.createElement('p');
-      t.className = 'coupon-title';
-      t.textContent = cp.title;
-      const d = document.createElement('p');
-      d.className = 'coupon-desc';
-      d.textContent = cp.desc;
-      const s = document.createElement('p');
-      s.className = 'coupon-status';
-      s.textContent = isRedeemed ? '✦ Guardado para canjear contigo' : 'Tocar para canjear';
-      btn.appendChild(t);
-      btn.appendChild(d);
-      btn.appendChild(s);
-      btn.addEventListener('click', () => {
-        if (redeemed.has(cp.id)) redeemed.delete(cp.id);
-        else {
-          redeemed.add(cp.id);
-          sound.chime([659.25, 783.99, 1046.5], 0.06, 0.14);
-        }
-        try { window.localStorage.setItem(COUPONS_KEY, JSON.stringify([...redeemed])); } catch { /* noop */ }
-        renderCoupons();
-      });
-      couponsGridEl.appendChild(btn);
-    });
-  }
-
-  document.getElementById('btn-reset-coupons').addEventListener('click', () => {
-    redeemed = new Set();
-    try { window.localStorage.removeItem(COUPONS_KEY); } catch { /* noop */ }
-    renderCoupons();
-  });
-
-  // Cápsula de promesas
-  const PROMISES = [
-    { label: 'Promesa 01', text: 'Cuidar tu sonrisa y celebrar cada logro de la ingeniera de mi vida.' },
-    { label: 'Promesa 02', text: 'Ser tu paz en los días difíciles y tu mejor cómplice en los días felices.' },
-    { label: 'Promesa 03', text: 'Compartir contigo nuestra primera vez en mil aventuras nuevas.' },
-    { label: 'Promesa 04', text: 'Elegirte con el mismo cariño en esta Navidad y en todas las que vengan.' },
-  ];
-  const openPromises = new Set();
-  const promisesGridEl = document.getElementById('promises-grid');
-
-  function renderPromises() {
-    promisesGridEl.innerHTML = '';
-    PROMISES.forEach((pr, idx) => {
-      const opened = openPromises.has(idx);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'promise-card' + (opened ? ' is-open' : '');
-      const lbl = document.createElement('p');
-      lbl.className = 'promise-label';
-      lbl.textContent = pr.label;
-      const txt = document.createElement('p');
-      txt.className = 'promise-text';
-      txt.textContent = opened ? `“${pr.text}”` : '✦ Toca para abrir este sello';
-      btn.appendChild(lbl);
-      btn.appendChild(txt);
-      btn.addEventListener('click', () => {
-        if (!openPromises.has(idx)) {
-          openPromises.add(idx);
-          sound.bell(587.33 + idx * 100);
-          renderPromises();
-        }
-      });
-      promisesGridEl.appendChild(btn);
-    });
-  }
-
-  /* -------------------------------------------------------------------
-   * 12. TARJETAS PARA RASCAR (ORO) Y SOBRES "ÁBRELO CUANDO…"
-   * ------------------------------------------------------------------- */
-  const SCRATCH_CARDS = [
-    {
-      kicker: 'Secreto 01',
-      message: 'Desde que llegaste, hasta los días más grises tienen brillo propio.',
-      footer: 'Para recordar siempre',
-    },
-    {
-      kicker: 'Secreto 02',
-      message: 'Me encanta tu forma de mirar el mundo: con calma, dulzura e inteligencia.',
-      footer: 'Para la ingeniera de mi vida',
-    },
-    {
-      kicker: 'Secreto 03',
-      message: 'Si pudiera repetir un momento de este año, elegiría volver a coincidir contigo.',
-      footer: 'Nuestra primera Navidad',
-    },
-  ];
-
-  const scratchGridEl = document.getElementById('scratch-grid');
-  const scratchInstances = [];
-
-  function drawGoldFoil(canvas, label) {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    const w = Math.max(240, Math.round(rect.width || 300));
-    const h = Math.max(210, Math.round(rect.height || 210));
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    ctx.globalCompositeOperation = 'source-over';
-    const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#c89b2c');
-    grad.addColorStop(0.35, '#f6e09c');
-    grad.addColorStop(0.62, '#d4af37');
-    grad.addColorStop(1, '#a97e1c');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-
-    // Subtle metallic sheen diagonal lines
-    ctx.strokeStyle = 'rgba(255, 253, 249, 0.22)';
-    ctx.lineWidth = 1;
-    for (let x = -h; x < w + h; x += 14) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x + h * 0.55, h);
-      ctx.stroke();
-    }
-
-    // Inner hairline frame
-    ctx.strokeStyle = 'rgba(42, 4, 12, 0.35)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(12, 12, w - 24, h - 24);
-
-    // Center prompt text
-    ctx.fillStyle = '#3b0a14';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '600 11px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillText(label.toUpperCase(), w / 2, h / 2 - 14);
-    ctx.font = 'italic 20px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('Rasca aquí para descubrir', w / 2, h / 2 + 12);
-  }
-
-  function renderScratchCards() {
-    scratchGridEl.innerHTML = '';
-    scratchInstances.length = 0;
-
-    SCRATCH_CARDS.forEach((item) => {
-      const card = document.createElement('div');
-      card.className = 'scratch-card';
-
-      const secret = document.createElement('div');
-      secret.className = 'scratch-secret';
-
-      const kicker = document.createElement('p');
-      kicker.className = 'scratch-kicker';
-      kicker.textContent = item.kicker;
-
-      const msg = document.createElement('p');
-      msg.className = 'scratch-message';
-      msg.textContent = `“${item.message}”`;
-
-      const foot = document.createElement('p');
-      foot.className = 'scratch-footer';
-      foot.textContent = item.footer;
-
-      secret.appendChild(kicker);
-      secret.appendChild(msg);
-      secret.appendChild(foot);
-
-      const canvas = document.createElement('canvas');
-      canvas.className = 'scratch-canvas';
-      canvas.setAttribute('aria-label', `${item.kicker}: desliza para rascar y descubrir el mensaje`);
-
-      card.appendChild(secret);
-      card.appendChild(canvas);
-      scratchGridEl.appendChild(card);
-
-      const inst = { canvas, label: item.kicker, revealed: false, strokeCount: 0 };
-      scratchInstances.push(inst);
-
-      let scratching = false;
-      let lastPt = null;
-
-      function getPoint(e) {
-        const rect = canvas.getBoundingClientRect();
-        return {
-          x: (e.clientX - rect.left) * (canvas.width / rect.width),
-          y: (e.clientY - rect.top) * (canvas.height / rect.height),
-        };
-      }
-
-      function checkProgress() {
-        if (inst.revealed) return;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-        let cleared = 0;
-        let total = 0;
-        for (let i = 3; i < data.length; i += 64) {
-          total += 1;
-          if (data[i] < 40) cleared += 1;
-        }
-        if (total > 0 && cleared / total >= 0.44) {
-          inst.revealed = true;
-          canvas.classList.add('is-revealed');
-          const audioCtx = sound.ensure();
-          if (audioCtx) {
-            [659.25, 783.99, 1046.5].forEach((f, idx) => {
-              sound.tone(f, audioCtx.currentTime + idx * 0.07, 0.55, 0.14);
-            });
-          }
-        }
-      }
-
-      function scratchAt(pt) {
-        if (inst.revealed) return;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        ctx.globalCompositeOperation = 'destination-out';
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = 38;
-        ctx.beginPath();
-        if (lastPt) {
-          ctx.moveTo(lastPt.x, lastPt.y);
-          ctx.lineTo(pt.x, pt.y);
-        } else {
-          ctx.moveTo(pt.x - 1, pt.y);
-          ctx.lineTo(pt.x + 1, pt.y);
-        }
-        ctx.stroke();
-        lastPt = pt;
-        inst.strokeCount += 1;
-        if (inst.strokeCount % 6 === 0) checkProgress();
-      }
-
-      canvas.addEventListener('pointerdown', (e) => {
-        if (inst.revealed) return;
-        scratching = true;
-        lastPt = null;
-        canvas.setPointerCapture?.(e.pointerId);
-        scratchAt(getPoint(e));
-      });
-      canvas.addEventListener('pointermove', (e) => {
-        if (!scratching || inst.revealed) return;
-        scratchAt(getPoint(e));
-      });
-      const endScratch = () => {
-        if (!scratching) return;
-        scratching = false;
-        lastPt = null;
-        checkProgress();
-      };
-      canvas.addEventListener('pointerup', endScratch);
-      canvas.addEventListener('pointercancel', endScratch);
-      canvas.addEventListener('pointerleave', endScratch);
-    });
-
-    // Draw foil after layout settles
-    window.requestAnimationFrame(() => {
-      scratchInstances.forEach((inst) => drawGoldFoil(inst.canvas, inst.label));
-    });
-  }
-
-  document.getElementById('btn-scratch-reveal').addEventListener('click', () => {
-    scratchInstances.forEach((inst) => {
-      inst.revealed = true;
-      inst.canvas.classList.add('is-revealed');
-    });
-    const audioCtx = sound.ensure();
-    if (audioCtx) {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-        sound.tone(f, audioCtx.currentTime + idx * 0.08, 0.6, 0.14);
-      });
-    }
-  });
-
-  document.getElementById('btn-scratch-reset').addEventListener('click', () => {
-    scratchInstances.forEach((inst) => {
-      inst.revealed = false;
-      inst.strokeCount = 0;
-      inst.canvas.classList.remove('is-revealed');
-      drawGoldFoil(inst.canvas, inst.label);
-    });
-  });
-
-  let scratchResizeTimer = null;
-  window.addEventListener('resize', () => {
-    if (scratchResizeTimer) window.clearTimeout(scratchResizeTimer);
-    scratchResizeTimer = window.setTimeout(() => {
-      scratchInstances.forEach((inst) => {
-        if (!inst.revealed && inst.strokeCount === 0) {
-          drawGoldFoil(inst.canvas, inst.label);
-        }
-      });
-    }, 180);
-  });
-
-  // Sobres "Ábrelo cuando…"
-  const ENVELOPES = [
-    {
-      label: 'Sobre 01',
-      title: 'Cuando me extrañes',
-      note: 'Cierra los ojos un segundo y recuerda que en ese mismo instante estoy pensando en tu sonrisa y contando los momentos para volver a verte.',
-    },
-    {
-      label: 'Sobre 02',
-      title: 'Tras un día largo',
-      note: 'Respira hondo, mi ingeniera favorita. Haces las cosas mejor de lo que imaginas y siempre vas a tener un lugar tranquilo conmigo.',
-    },
-    {
-      label: 'Sobre 03',
-      title: 'Si quieres sonreír',
-      note: 'Dato importante: tu risa es oficialmente mi sonido favorito del mundo, incluso por encima de los cascabeles de Navidad.',
-    },
-    {
-      label: 'Sobre 04',
-      title: 'Antes de dormir',
-      note: 'Que tengas la noche más bonita y tranquila. Gracias por existir, por coincidir conmigo y por ser el comienzo de esta historia.',
-    },
-  ];
-  const openEnvelopes = new Set();
-  const envelopesGridEl = document.getElementById('envelopes-grid');
-
-  function renderEnvelopes() {
-    envelopesGridEl.innerHTML = '';
-    ENVELOPES.forEach((env, idx) => {
-      const opened = openEnvelopes.has(idx);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'envelope-card' + (opened ? ' is-open' : '');
-      btn.setAttribute('aria-expanded', String(opened));
-
-      const top = document.createElement('div');
-      top.className = 'envelope-top';
-
-      const lbl = document.createElement('span');
-      lbl.className = 'envelope-label';
-      lbl.textContent = env.label;
-
-      const seal = document.createElement('span');
-      seal.className = 'envelope-seal';
-      seal.setAttribute('aria-hidden', 'true');
-      seal.textContent = opened ? '✦' : '♥';
-
-      top.appendChild(lbl);
-      top.appendChild(seal);
-
-      const title = document.createElement('p');
-      title.className = 'envelope-title';
-      title.textContent = env.title;
-
-      const body = document.createElement('p');
-      body.className = 'envelope-body';
-      body.textContent = opened ? `“${env.note}”` : 'Toca el sello para abrir este sobre.';
-
-      btn.appendChild(top);
-      btn.appendChild(title);
-      btn.appendChild(body);
-
-      btn.addEventListener('click', () => {
-        if (openEnvelopes.has(idx)) {
-          openEnvelopes.delete(idx);
-        } else {
-          openEnvelopes.add(idx);
-          const audioCtx = sound.ensure();
-          if (audioCtx) sound.tone(523.25 + idx * 80, audioCtx.currentTime, 0.55, 0.14);
-        }
-        renderEnvelopes();
-      });
-
-      envelopesGridEl.appendChild(btn);
-    });
-  }
-
-  /* -------------------------------------------------------------------
-   * 13. CAJITA DE MÚSICA, RULETA DE CITAS Y FRASCO DE DESEOS 2027
-   * ------------------------------------------------------------------- */
-  const MUSIC_KEYS = [
-    { note: 'Do', key: 'a', freq: 523.25 },
-    { note: 'Re', key: 's', freq: 587.33 },
-    { note: 'Mi', key: 'd', freq: 659.25 },
-    { note: 'Fa', key: 'f', freq: 698.46 },
-    { note: 'Sol', key: 'g', freq: 783.99 },
-    { note: 'La', key: 'h', freq: 880.0 },
-    { note: 'Si', key: 'j', freq: 987.77 },
-    { note: 'Do+', key: 'k', freq: 1046.5 },
-  ];
-
-  // Note index in MUSIC_KEYS, duration in ms
-  const SONGS = {
-    jingle: {
-      title: 'Jingle Bells',
-      notes: [
-        [2, 260], [2, 260], [2, 500],
-        [2, 260], [2, 260], [2, 500],
-        [2, 260], [4, 260], [0, 340], [1, 180], [2, 680],
-        [3, 260], [3, 260], [3, 360], [3, 180],
-        [3, 260], [2, 260], [2, 260], [2, 160],
-        [2, 260], [1, 260], [1, 260], [2, 260], [1, 460], [4, 480],
-      ],
-    },
-    silent: {
-      title: 'Noche de Paz',
-      notes: [
-        [4, 440], [5, 190], [4, 340], [2, 700],
-        [4, 440], [5, 190], [4, 340], [2, 700],
-        [6, 520], [6, 300], [5, 680],
-        [4, 520], [4, 300], [2, 700],
-      ],
-    },
-    bells: {
-      title: 'Campanas',
-      notes: [
-        [4, 260], [2, 260], [0, 300], [4, 260], [2, 260], [0, 300],
-        [4, 240], [5, 240], [4, 240], [3, 240], [2, 420], [0, 400],
-        [7, 320], [6, 220], [5, 220], [4, 460],
-      ],
-    },
-  };
-
-  const musicKeysEl = document.getElementById('musicbox-keys');
-  const musicStatusEl = document.getElementById('musicbox-status');
-  const songStopBtn = document.getElementById('btn-song-stop');
-  const songButtons = document.querySelectorAll('[data-song]');
-  const musicKeyButtons = [];
-  let songTimer = null;
-
-  function triggerMusicKey(idx, durSec = 0.55) {
-    const k = MUSIC_KEYS[idx];
-    if (!k) return;
-    const ctx = sound.ensure();
-    if (ctx) sound.tone(k.freq, ctx.currentTime, durSec, 0.16);
-    const btn = musicKeyButtons[idx];
-    if (btn) {
-      btn.classList.add('is-playing');
-      window.setTimeout(() => btn.classList.remove('is-playing'), 220);
-    }
-  }
-
-  function renderMusicKeys() {
-    musicKeysEl.innerHTML = '';
-    musicKeyButtons.length = 0;
-    MUSIC_KEYS.forEach((k, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'music-key';
-      btn.setAttribute('aria-label', `Nota ${k.note}`);
-
-      const noteSpan = document.createElement('span');
-      noteSpan.className = 'music-key-note';
-      noteSpan.textContent = k.note;
-
-      const hintSpan = document.createElement('span');
-      hintSpan.className = 'music-key-hint';
-      hintSpan.textContent = k.key.toUpperCase();
-
-      btn.appendChild(noteSpan);
-      btn.appendChild(hintSpan);
-      btn.addEventListener('pointerdown', () => {
-        stopSongPlayback();
-        triggerMusicKey(idx);
-        musicStatusEl.textContent = `Sonando · ${k.note}`;
-      });
-      musicKeysEl.appendChild(btn);
-      musicKeyButtons.push(btn);
-    });
-  }
-
-  function stopSongPlayback() {
-    if (songTimer) {
-      window.clearTimeout(songTimer);
-      songTimer = null;
-    }
-    songStopBtn.classList.add('hidden');
-    songButtons.forEach((b) => b.classList.remove('is-active'));
-  }
-
-  function playSong(songId) {
-    const song = SONGS[songId];
-    if (!song) return;
-    stopSongPlayback();
-    songStopBtn.classList.remove('hidden');
-    songButtons.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-song') === songId));
-    musicStatusEl.textContent = `Reproduciendo · ${song.title}`;
-
-    let i = 0;
-    function step() {
-      if (i >= song.notes.length) {
-        stopSongPlayback();
-        musicStatusEl.textContent = `¡Terminó ${song.title}! Toca otra canción o crea la tuya.`;
-        return;
-      }
-      const [noteIdx, delay] = song.notes[i];
-      triggerMusicKey(noteIdx, Math.max(0.4, delay / 900));
-      i += 1;
-      songTimer = window.setTimeout(step, delay);
-    }
-    step();
-  }
-
-  songButtons.forEach((btn) => {
-    btn.addEventListener('click', () => playSong(btn.getAttribute('data-song')));
-  });
-  songStopBtn.addEventListener('click', () => {
-    stopSongPlayback();
-    musicStatusEl.textContent = 'Melodía detenida · Toca cualquier tecla cuando quieras.';
-  });
-
-  window.addEventListener('keydown', (e) => {
-    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-    const idx = MUSIC_KEYS.findIndex((k) => k.key === e.key.toLowerCase());
-    if (idx !== -1) {
-      triggerMusicKey(idx);
-      musicStatusEl.textContent = `Sonando · ${MUSIC_KEYS[idx].note}`;
-    }
-  });
-
   // Ruleta Dorada de la Próxima Cita
   const DATE_PLANS = [
     { label: 'Café y risas', desc: 'Dos cafés calientitos y horas hablando de todo sin mirar el reloj.' },
@@ -2745,11 +2196,6 @@
   setBloomUI();
   renderActiveReason();
   renderReasonsGrid();
-  renderCoupons();
-  renderPromises();
-  renderScratchCards();
-  renderEnvelopes();
-  renderMusicKeys();
   drawWheel(wheelAngle);
   renderWishes();
   renderStepsRail();
