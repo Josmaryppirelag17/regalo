@@ -1,0 +1,333 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-velvet: #2a040c;
+  --color-crimson-deep: #4a0715;
+  --color-ruby: #9b1b30;
+  --color-ruby-bright: #c41e3a;
+  --color-gold: #d4af37;
+  --color-champagne: #f3dc98;
+  --color-ivory: #fffdf9;
+  --color-alabaster: #f8f2e7;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #2a040c;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #2a040c;
+    color: #fffdf9;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.font-mono-ascii {
+  font-family: var(--font-mono);
+}
+
+/* Cotton stationery texture for the unfolded letter */
+.paper-texture {
+  background-color: #fffdf8;
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(212, 175, 55, 0.06), transparent 45%),
+    radial-gradient(circle at 80% 85%, rgba(155, 27, 48, 0.05), transparent 50%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(120, 95, 65, 0.018) 0px,
+      rgba(120, 95, 65, 0.018) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+/* Gentle velvet background with warm candle ambience */
+.velvet-stage {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 35%, rgba(155, 27, 48, 0.42), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 15% 85%, rgba(212, 175, 55, 0.12), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 85% 15%, rgba(212, 175, 55, 0.12), transparent 65%),
+    linear-gradient(180deg, #2b040c 0%, #3d0611 50%, #24030a 100%);
+}
+
+/* Gold foil shimmer text */
+.gold-foil-text {
+  background: linear-gradient(
+    115deg,
+    #c89b2c 0%,
+    #f6e2a1 32%,
+    #d4af37 52%,
+    #fff4cf 72%,
+    #b6891f 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: foil-shine 7s linear infinite;
+}
+
+@keyframes foil-shine {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+/* Santa & sleigh gentle arc drift */
+@keyframes sleigh-glide {
+  0% {
+    transform: translateX(-14vw) translateY(0px) rotate(-2deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.92;
+  }
+  50% {
+    transform: translateX(48vw) translateY(-18px) rotate(1.5deg);
+    opacity: 0.96;
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(112vw) translateY(-6px) rotate(-1deg);
+    opacity: 0;
+  }
+}
+
+.animate-sleigh {
+  animation: sleigh-glide 24s linear infinite;
+}
+
+/* Snowman gentle bob and scarf flutter */
+@keyframes gentle-bob {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1.2deg);
+  }
+}
+
+@keyframes santa-wave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes snowman-wave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes scarf-flutter {
+  0%, 100% {
+    transform: skewX(0deg) rotate(0deg);
+  }
+  50% {
+    transform: skewX(-6deg) rotate(4deg);
+  }
+}
+
+@keyframes happy-bounce {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  30% {
+    transform: translateY(-18px) scale(1.04);
+  }
+  55% {
+    transform: translateY(-4px) scale(0.98);
+  }
+  75% {
+    transform: translateY(-9px) scale(1.02);
+  }
+}
+
+@keyframes twinkle-star {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+/* LED Christmas Lights animations */
+@keyframes led-twinkle-a {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes led-twinkle-b {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes led-chase {
+  0%, 24% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  35%, 100% {
+    opacity: 0.28;
+    transform: scale(0.88);
+  }
+}
+
+/* Unfold letter animation */
+@keyframes letter-unfold {
+  0% {
+    opacity: 0;
+    transform: translateY(36px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-letter-unfold {
+  animation: letter-unfold 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes gadget-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-gadget-enter {
+  animation: gadget-enter 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes lid-lift {
+  0% {
+    opacity: 1;
+    transform: translateY(0px) rotate(0deg);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-90px) rotate(-14deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-180px) rotate(-26deg) scale(0.82);
+  }
+}
+
+.animate-lid-lift {
+  animation: lid-lift 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bell-swing {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(12deg);
+  }
+  45% {
+    transform: rotate(-10deg);
+  }
+  70% {
+    transform: rotate(5deg);
+  }
+}
+
+.animate-bell-swing {
+  animation: bell-swing 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top center;
+}
+
+@keyframes snow-swirl {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    transform: rotate(-5deg) scale(1.02);
+  }
+  50% {
+    transform: rotate(5deg) scale(1.02);
+  }
+  75% {
+    transform: rotate(-3deg) scale(1.01);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.animate-globe-shake {
+  animation: snow-swirl 0.45s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sleigh,
+  .gold-foil-text,
+  .animate-globe-shake {
+    animation: none;
+  }
+
+  * {
+    scroll-behavior: auto !important;
+  }
+}

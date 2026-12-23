@@ -1,0 +1,6 @@
+{
+  "name": "Navidad Contigo",
+  "description": "Una experiencia interactiva de regalo para el Día de Navidad con efecto parallax, nieve, ramo floral en estrellas ASCII, minijuegos previos, luces LED, fuegos artificiales y carta personalizada.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
