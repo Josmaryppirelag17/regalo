@@ -841,6 +841,27 @@ h3 {
   color: rgba(248, 242, 231, 0.84);
 }
 
+.player-playlist-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.55rem;
+  padding-bottom: 0.12rem;
+  border-bottom: 1px solid rgba(243, 220, 152, 0.45);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--champagne);
+  text-decoration: none;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.player-playlist-link:hover {
+  color: var(--ivory);
+  border-color: var(--ivory);
+}
+
 .player-now-playing {
   margin-top: 0.9rem;
 }

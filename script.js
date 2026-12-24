@@ -3454,6 +3454,7 @@
   const pArtworkFallback = document.getElementById('player-artwork-fallback');
   const pPlaylistName = document.getElementById('player-playlist-name');
   const pPlaylistDesc = document.getElementById('player-playlist-desc');
+  const pPlaylistLink = document.getElementById('player-playlist-link');
   const pStatus = document.getElementById('player-status');
   const pTitle = document.getElementById('player-title');
   const pArtist = document.getElementById('player-artist');
@@ -3966,6 +3967,9 @@
           pPlaylistDesc.textContent =
             'Una selección especial de canciones pensadas para ti en nuestra primera Navidad juntos.';
         }
+      }
+      if (pPlaylistLink && playlistMeta.url && playlistMeta.url.startsWith('https://open.spotify.com/')) {
+        pPlaylistLink.href = playlistMeta.url;
       }
       if (pPlaylistCover && pArtworkFallback) {
         pPlaylistCover.alt = `Portada de ${playlistMeta.name || 'la playlist'}`;
