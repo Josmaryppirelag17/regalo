@@ -151,185 +151,85 @@
       </section>
 
       <!-- =====================================================
-           CAPÍTULO 01: SANTA Y MUÑECO DE NIEVE
+           NOTA INICIAL: UN PEQUEÑO DETALLE PARA TI
            ===================================================== -->
-      <section id="escena-invierno" class="winter-scene">
-        <div id="winter-hills" class="winter-hills" aria-hidden="true">
-          <svg viewBox="0 0 1440 240" preserveAspectRatio="none">
-            <path d="M0,120 Q280,45 580,115 T1160,95 T1440,130 L1440,240 L0,240 Z" fill="#efe4d2" />
-            <path d="M0,165 Q360,115 740,165 T1440,145 L1440,240 L0,240 Z" fill="#fffdf9" />
-          </svg>
-        </div>
-
-        <div id="winter-flakes" class="winter-flakes" aria-hidden="true">
-          <svg class="winter-flake-icon" style="left:8%;top:18%;animation-duration:4s" viewBox="0 0 24 24">
-            <path stroke="currentColor" stroke-width="1.2" stroke-linecap="round" d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" />
-          </svg>
-          <svg class="winter-flake-icon" style="left:48%;top:12%;animation-duration:4.8s" viewBox="0 0 24 24">
-            <path stroke="currentColor" stroke-width="1.2" stroke-linecap="round" d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" />
-          </svg>
-          <svg class="winter-flake-icon" style="left:90%;top:22%;animation-duration:5.2s" viewBox="0 0 24 24">
-            <path stroke="currentColor" stroke-width="1.2" stroke-linecap="round" d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" />
-          </svg>
-        </div>
-
-        <div class="container">
-          <header class="section-header">
-            <p class="section-kicker section-kicker--dark">Capítulo 01 · Postal del Norte</p>
-            <h2 class="section-title section-title--dark">Los guardianes de esta noche blanca</h2>
-            <p class="section-lead section-lead--dark">
-              Toca a nuestros dos protagonistas para despertar los cascabeles y ver sus saludos navideños.
-            </p>
-          </header>
-
-          <div class="characters-grid">
-            <!-- Santa Claus -->
-            <div id="santa-card" class="character-card">
-              <button id="btn-santa" class="character-btn" type="button" aria-label="Saludar a Santa Claus">
-                <div class="character-shadow"></div>
-                <svg id="svg-santa" class="character-svg" viewBox="0 0 220 250">
-                  <ellipse cx="86" cy="232" rx="18" ry="10" fill="#2b040c" />
-                  <ellipse cx="134" cy="232" rx="18" ry="10" fill="#2b040c" />
-                  <g class="santa-arm-wave">
-                    <path d="M68 136 C44 128, 34 108, 38 92" stroke="#a51c30" stroke-width="20" stroke-linecap="round" fill="none" />
-                    <circle cx="38" cy="90" r="10" fill="#fffdf9" />
-                    <circle cx="36" cy="80" r="9" fill="#c41e3a" />
-                  </g>
-                  <g>
-                    <path d="M152 136 C176 144, 180 162, 174 172" stroke="#a51c30" stroke-width="20" stroke-linecap="round" fill="none" />
-                    <circle cx="174" cy="172" r="9.5" fill="#fffdf9" />
-                    <g transform="translate(160, 178)">
-                      <circle cx="14" cy="20" r="24" fill="#f3dc98" opacity="0.28" />
-                      <path d="M9 6 L19 6 L21 28 L7 28 Z" fill="#f6e09c" stroke="#b68b24" stroke-width="2" />
-                      <path d="M6 6 L22 6 M5 28 L23 28 M14 1 L14 6" stroke="#8a6212" stroke-width="2.2" stroke-linecap="round" />
-                    </g>
-                  </g>
-                  <path d="M62 224 C56 164, 70 116, 110 116 C150 116, 164 164, 158 224 Z" fill="#a51c30" />
-                  <rect x="57" y="212" width="106" height="16" rx="8" fill="#fffdf9" />
-                  <rect x="102" y="122" width="16" height="94" rx="6" fill="#fffdf9" />
-                  <rect x="61" y="170" width="98" height="13" rx="3" fill="#2b040c" />
-                  <rect x="97" y="166" width="26" height="21" rx="4" fill="#d4af37" />
-                  <rect x="103" y="171" width="14" height="11" rx="2" fill="#2b040c" />
-                  <circle cx="110" cy="92" r="30" fill="#fae1cf" />
-                  <circle cx="94" cy="96" r="5" fill="#e58c8a" opacity="0.55" />
-                  <circle cx="126" cy="96" r="5" fill="#e58c8a" opacity="0.55" />
-                  <circle cx="99" cy="86" r="3.2" fill="#2b040c" />
-                  <circle cx="121" cy="86" r="3.2" fill="#2b040c" />
-                  <circle cx="100" cy="85" r="1" fill="#fffdf9" />
-                  <circle cx="122" cy="85" r="1" fill="#fffdf9" />
-                  <path d="M78 96 C78 134, 96 148, 110 148 C124 148, 142 134, 142 96 C132 104, 122 104, 110 100 C98 104, 88 104, 78 96 Z" fill="#fffdf9" />
-                  <circle cx="110" cy="96" r="5.5" fill="#e3a792" />
-                  <path d="M78 76 C84 36, 128 24, 156 54 C146 58, 138 66, 136 74 Z" fill="#a51c30" />
-                  <rect x="75" y="68" width="70" height="15" rx="7.5" fill="#fffdf9" />
-                  <circle cx="158" cy="54" r="9" fill="#fffdf9" />
-                </svg>
-              </button>
-              <h3 class="character-name">Santa Claus</h3>
-              <p id="santa-note" class="character-note">
-                Toca a Santa para escuchar los cascabeles del trineo.
+      <section id="nota-inicial" class="intro-note-section">
+        <div class="container container--narrow">
+          <article class="intro-note-card" aria-label="Nota de Angel para ti">
+            <p class="intro-note-kicker">Antes de empezar</p>
+            <h2 class="intro-note-salutation">Para la ingeniera de mi vida:</h2>
+            <div class="intro-note-body">
+              <p class="intro-note-text">
+                Antes de que sigas bajando, respira hondo y ponte cómoda.
               </p>
-              <p id="santa-count" class="character-count hidden"></p>
-            </div>
-
-            <!-- Muñeco de Nieve -->
-            <div id="snowman-card" class="character-card">
-              <button id="btn-snowman" class="character-btn" type="button" aria-label="Saludar al muñeco de nieve">
-                <div class="character-shadow"></div>
-                <svg id="svg-snowman" class="character-svg character-svg--snowman" viewBox="0 0 220 250">
-                  <g class="snowman-arm-wave">
-                    <path d="M78 138 L34 114 M48 122 L38 104 M44 119 L29 124" stroke="#6b4423" stroke-width="5" stroke-linecap="round" />
-                  </g>
-                  <g>
-                    <path d="M142 138 L184 118 M170 125 L178 106 M174 123 L190 128" stroke="#6b4423" stroke-width="5" stroke-linecap="round" />
-                  </g>
-                  <circle cx="110" cy="192" r="46" fill="#fffdf9" stroke="#e8dcc9" stroke-width="2" />
-                  <circle cx="110" cy="136" r="34" fill="#fffdf9" stroke="#e8dcc9" stroke-width="2" />
-                  <circle cx="110" cy="128" r="4.2" fill="#d4af37" />
-                  <circle cx="110" cy="144" r="4.2" fill="#d4af37" />
-                  <circle cx="110" cy="176" r="4.5" fill="#d4af37" />
-                  <circle cx="110" cy="194" r="4.5" fill="#d4af37" />
-                  <g class="scarf-flutter">
-                    <path d="M124 108 L146 154 L132 160 L114 112 Z" fill="#9b1b30" />
-                    <path d="M132 154 L144 149" stroke="#f3dc98" stroke-width="3" stroke-linecap="round" />
-                  </g>
-                  <rect x="81" y="102" width="58" height="14" rx="7" fill="#a51c30" />
-                  <circle cx="110" cy="82" r="26" fill="#fffdf9" stroke="#e8dcc9" stroke-width="2" />
-                  <circle cx="96" cy="87" r="4.5" fill="#e58c8a" opacity="0.5" />
-                  <circle cx="124" cy="87" r="4.5" fill="#e58c8a" opacity="0.5" />
-                  <circle cx="101" cy="77" r="2.8" fill="#2b040c" />
-                  <circle cx="119" cy="77" r="2.8" fill="#2b040c" />
-                  <path d="M110 81 L130 85 L110 89 Z" fill="#d9772c" />
-                  <path d="M100 94 Q110 100 120 94" stroke="#2b040c" stroke-width="2" stroke-linecap="round" fill="none" />
-                  <rect x="80" y="55" width="60" height="7" rx="3.5" fill="#2b040c" />
-                  <rect x="90" y="24" width="40" height="33" rx="3" fill="#2b040c" />
-                  <rect x="90" y="45" width="40" height="7" fill="#d4af37" />
-                  <circle cx="124" cy="48" r="3.5" fill="#c41e3a" />
-                  <circle cx="128" cy="51" r="2.5" fill="#c41e3a" />
-                </svg>
-              </button>
-              <h3 class="character-name">Muñeco de Nieve</h3>
-              <p id="snowman-note" class="character-note">
-                Saluda al muñeco de nieve y hazlo brincar entre copos.
+              <p class="intro-note-text">
+                Quise hacer este pequeño espacio solo para ti, para celebrar nuestra primera Navidad juntos y demostrarte, a mi manera, lo especial que te has vuelto en tan poco tiempo.<br />
+                Aunque apenas estamos empezando, conectar contigo ha sido lo más bonito que me ha pasado.
               </p>
-              <p id="snowman-count" class="character-count hidden"></p>
+              <p class="intro-note-text">
+                Cada rincón de esta página guarda un pedacito de lo que siento, de lo que admiro en ti y de todas las primeras veces que quiero vivir a tu lado.<br />
+                Tómate tu tiempo, disfruta la música y feliz Navidad.
+              </p>
             </div>
-          </div>
+            <div class="intro-note-signoff">
+              <p class="intro-note-closing">Con todo mi cariño,</p>
+              <p class="intro-note-sign">Tu Angel.</p>
+            </div>
+          </article>
         </div>
-
-        <div class="winter-fade-bottom" aria-hidden="true"></div>
       </section>
 
       <!-- =====================================================
-           CAPÍTULO 02: RAMO DE FLORES 2D INTERACTIVO
+           CAPÍTULO 01: RAMO DE FLORES 2D Y SU SIGNIFICADO
            ===================================================== -->
       <section id="ramo-flores" class="flowers-section velvet-stage">
-        <div class="container">
+        <div class="container container--narrow">
           <header class="section-header">
-            <p class="section-kicker section-kicker--light">Capítulo 02 · Jardín de Invierno</p>
+            <p class="section-kicker section-kicker--light">Capítulo 01 · Jardín de Invierno</p>
             <h2 class="section-title section-title--light">Un ramo que florece con tu toque</h2>
             <p class="section-lead section-lead--light">
-              Desliza tu dedo o pasa el cursor sobre el lienzo para abrir en 2D las flores de nochebuena, rosas blancas y su listón dorado.
+              Pasa el cursor o desliza tu dedo sobre el ramo para abrir las flores de nochebuena, rosas de invierno y su listón dorado, y descubrir su significado.
             </p>
           </header>
 
-          <div class="flowers-grid">
-            <div id="floral-photo-card" class="floral-photo-card">
-              <div class="floral-photo-caption">
-                <p>“Para iluminar tus días como un ramo recién cortado en diciembre.”</p>
+          <div class="bouquet-panel bouquet-panel--centered">
+            <div class="bouquet-toolbar">
+              <div class="segmented" role="group" aria-label="Estilos de ramo">
+                <button class="seg-btn is-active" type="button" data-bouquet="poinsettia">Nochebuena</button>
+                <button class="seg-btn" type="button" data-bouquet="roses">Rosas de Invierno</button>
+                <button class="seg-btn" type="button" data-bouquet="wreath">Corona</button>
+              </div>
+
+              <div class="bouquet-meta">
+                <span id="bloom-percent">Floración · 24%</span>
+                <button id="btn-bloom-replay" class="text-action-btn" type="button">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                  <span>Repetir</span>
+                </button>
               </div>
             </div>
 
-            <div class="bouquet-panel">
-              <div class="bouquet-toolbar">
-                <div class="segmented" role="group" aria-label="Estilos de ramo">
-                  <button class="seg-btn is-active" type="button" data-bouquet="poinsettia">Nochebuena</button>
-                  <button class="seg-btn" type="button" data-bouquet="roses">Rosas de Invierno</button>
-                  <button class="seg-btn" type="button" data-bouquet="wreath">Corona</button>
-                </div>
+            <div
+              id="bouquet-stage"
+              class="bouquet-stage"
+              role="button"
+              tabindex="0"
+              aria-label="Ramo interactivo de flores 2D. Toca o pasa el cursor para hacerlo florecer y ver su significado."
+            >
+              <canvas id="bouquet-canvas" class="bouquet-canvas"></canvas>
+              <p id="bouquet-hint" class="bouquet-hint">
+                ✦ Toca o desliza sobre el ramo para abrir las flores
+              </p>
+            </div>
 
-                <div class="bouquet-meta">
-                  <span id="bloom-percent">Floración · 24%</span>
-                  <button id="btn-bloom-replay" class="text-action-btn" type="button">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                      <path d="M3 3v5h5" />
-                    </svg>
-                    <span>Repetir</span>
-                  </button>
-                </div>
-              </div>
-
-              <div
-                id="bouquet-stage"
-                class="bouquet-stage"
-                role="button"
-                tabindex="0"
-                aria-label="Ramo interactivo de flores 2D. Toca o desliza para hacerlo florecer."
-              >
-                <canvas id="bouquet-canvas" class="bouquet-canvas"></canvas>
-                <p id="bouquet-hint" class="bouquet-hint">
-                  ✦ Toca o desliza sobre el ramo para abrir las flores
-                </p>
+            <div id="bouquet-meaning-bar" class="bouquet-meaning-bar" aria-live="polite">
+              <p class="bouquet-meaning-placeholder">Pasa el mouse sobre el ramo para leer su significado</p>
+              <div class="bouquet-meaning-content">
+                <p id="bouquet-meaning-title" class="bouquet-meaning-title"></p>
+                <p id="bouquet-meaning-text" class="bouquet-meaning-text"></p>
               </div>
             </div>
           </div>
@@ -337,115 +237,114 @@
       </section>
 
       <!-- =====================================================
-           CAPÍTULO 03: 20 RAZONES PARA AMARTE
+           CAPÍTULO 02: 20 RAZONES (RASPADITO DORADO)
            ===================================================== -->
       <section id="veinte-razones" class="reasons-section">
         <div class="container container--narrow">
           <header class="section-header">
-            <p class="section-kicker section-kicker--dark">Capítulo 03 · 20 Razones</p>
-            <h2 class="section-title section-title--dark">Veinte razones por las que me estoy enamorando de ti</h2>
+            <p class="section-kicker section-kicker--dark">Capítulo 02 · Nieve y 20 Razones</p>
+            <h2 class="section-title section-title--dark">Raspa y descubre por qué me estoy enamorando de ti</h2>
             <p class="section-lead section-lead--dark">
-              Cada una guarda un pedacito de lo que haces sentir en mi vida desde que llegaste.
+              Primero mueve la bola de nieve para saludar a estos dos muñequitos, y luego desliza tu dedo o el cursor sobre cada boleto dorado.
             </p>
           </header>
 
+          <!-- Bola de nieve navideña interactiva -->
+          <div class="snow-globe-showcase">
+            <div
+              id="snow-globe-stage"
+              class="snow-globe-stage"
+              role="button"
+              tabindex="0"
+              aria-label="Bola de nieve navideña con dos muñecos de nieve saludando. Pasa el mouse o toca para ver frases de amor y moverlos."
+            >
+              <canvas id="snow-globe-canvas" class="snow-globe-canvas"></canvas>
+            </div>
+            <div id="snow-globe-phrase-wrap" class="snow-globe-phrase-wrap" aria-live="polite">
+              <p id="snow-globe-phrase" class="snow-globe-phrase"></p>
+            </div>
+            <p id="snow-globe-caption" class="snow-globe-caption">
+              Pasa el mouse sobre la bola para leer una frase · Toca para agitar la nieve
+            </p>
+          </div>
+
           <div class="reasons-toolbar">
-            <p id="reasons-counter" class="reasons-counter">Razón 01 de 20</p>
+            <p id="reasons-counter" class="reasons-counter">Razón 01 de 20 · 0 descubiertas</p>
             <button id="btn-toggle-reasons-view" class="link-underline" type="button">
               Ver las 20 juntas
             </button>
           </div>
 
-          <!-- Vista individual (tarjeta interactiva) -->
+          <!-- Vista individual (boleto raspadito) -->
           <div id="reasons-deck" class="reasons-deck">
-            <div id="reason-active-card" class="reason-spotlight">
-              <p id="reason-number" class="reason-spotlight-num">01</p>
-              <p id="reason-text" class="reason-spotlight-text"></p>
-              <div class="reason-progress-track" aria-hidden="true">
-                <div id="reason-progress-fill" class="reason-progress-fill"></div>
+            <div id="reason-active-card" class="scratch-ticket">
+              <div class="scratch-underlay">
+                <p id="reason-number" class="scratch-num">01</p>
+                <p id="reason-text" class="scratch-reason-text"></p>
+                <span id="reason-revealed-tag" class="scratch-revealed-tag hidden">Descubierta</span>
+              </div>
+              <canvas
+                id="reason-scratch-canvas"
+                class="scratch-canvas"
+                aria-label="Zona raspable dorada. Desliza para descubrir esta razón."
+              ></canvas>
+            </div>
+
+            <div class="scratch-status-row">
+              <p id="scratch-percent" class="scratch-percent">Desliza sobre el papel dorado para raspar</p>
+              <div class="scratch-quick-actions">
+                <button id="btn-reason-reveal" class="link-underline" type="button">Revelar esta</button>
+                <button id="btn-reason-rescratch" class="link-underline hidden" type="button">Volver a cubrir</button>
               </div>
             </div>
 
+            <div id="reasons-number-rail" class="reasons-number-rail" aria-label="Elegir razón del 1 al 20"></div>
+
             <div class="reasons-controls">
               <button id="btn-reason-prev" class="btn-outline-dark" type="button">Anterior</button>
-              <button id="btn-reason-random" class="btn-gold" type="button">Razón sorpresa</button>
+              <button id="btn-reason-random" class="btn-gold" type="button">Boleto sorpresa</button>
               <button id="btn-reason-next" class="btn-primary-ruby" type="button">Siguiente</button>
+            </div>
+
+            <!-- Razones que ya se rasparon (aparecen aquí abajo) -->
+            <div id="scratched-archive" class="scratched-archive hidden" aria-live="polite">
+              <div class="scratched-archive-head">
+                <p id="scratched-archive-title" class="scratched-archive-title">Razones que ya descubriste</p>
+                <button id="btn-reset-scratched" class="link-underline" type="button">Volver a cubrir todas</button>
+              </div>
+              <div id="scratched-archive-list" class="scratched-archive-list"></div>
             </div>
           </div>
 
-          <!-- Vista completa (cuadrícula de 20 tarjetas) -->
+          <!-- Vista completa (cuadrícula de 20 razones) -->
           <div id="reasons-grid" class="reasons-grid hidden"></div>
         </div>
       </section>
 
       <!-- =====================================================
-           CAPÍTULO 04: MAPA DE METAS PARA EL PRÓXIMO AÑO
+           CAPÍTULO 03: ALGUNAS METAS PARA PASAR JUNTOS
            ===================================================== -->
-      <section id="metas-anio-nuevo" class="roadmap-section velvet-stage">
+      <section id="metas-anio-nuevo" class="wishes-manifesto velvet-stage">
         <div class="container container--narrow">
           <header class="section-header">
-            <p class="section-kicker section-kicker--light">Capítulo 04 · Nuestro Año</p>
-            <h2 class="section-title gold-foil-text">Hoja de ruta para nuestro <span id="goals-year-label">2027</span></h2>
+            <p class="section-kicker section-kicker--light">Capítulo 03 · Lo que viene</p>
+            <h2 class="section-title gold-foil-text">Cinco metas que quiero lograr contigo en <span id="goals-year-label">2027</span></h2>
             <p class="section-lead section-lead--light">
-              No es solo una lista: son los instantes que quiero vivir contigo, estación por estación. Toca el sello de cada uno para sellarlo como promesa.
+              Solo unas cuantas metas sencillas que me hace ilusión compartir a tu lado el año que viene.
             </p>
           </header>
 
-          <div class="roadmap-nav-wrap">
-            <div id="goals-season-tabs" class="roadmap-tabs" role="tablist" aria-label="Filtrar metas por momento del año">
-              <button class="roadmap-tab is-active" type="button" role="tab" aria-selected="true" data-season="all">Todo el año</button>
-              <button class="roadmap-tab" type="button" role="tab" aria-selected="false" data-season="inicio">Comienzos</button>
-              <button class="roadmap-tab" type="button" role="tab" aria-selected="false" data-season="crecer">Crecer</button>
-              <button class="roadmap-tab" type="button" role="tab" aria-selected="false" data-season="aventuras">Aventuras</button>
-              <button class="roadmap-tab" type="button" role="tab" aria-selected="false" data-season="cierre">Diciembre</button>
-            </div>
-
-            <div class="roadmap-meta-row">
-              <p id="goals-counter" class="roadmap-counter">0 de 9 promesas selladas</p>
-              <button id="btn-goals-toggle-done" class="roadmap-action-link" type="button">
-                Sellar todas
-              </button>
-            </div>
-
-            <div class="roadmap-thread" aria-hidden="true">
-              <div id="goals-progress-fill" class="roadmap-thread-fill"></div>
-            </div>
-          </div>
-
-          <div id="goals-ledger" class="roadmap-ledger" role="list"></div>
-
-          <form id="goal-form" class="roadmap-add" autocomplete="off">
-            <div class="roadmap-add-head">
-              <span class="roadmap-add-num" aria-hidden="true">+</span>
-              <div>
-                <h3 class="roadmap-add-title">Deja tu propia promesa en el mapa</h3>
-                <p class="roadmap-add-sub">Algo que quieras descubrir, aprender o vivir conmigo el próximo año.</p>
-              </div>
-            </div>
-            <div class="roadmap-add-row">
-              <label for="goal-input" class="sr-only">Escribe una meta para compartir el próximo año</label>
-              <input
-                id="goal-input"
-                class="roadmap-underline-input"
-                type="text"
-                maxlength="120"
-                placeholder="Escribe tu meta aquí…"
-                required
-              />
-              <button class="roadmap-add-btn" type="submit">Añadir al mapa</button>
-            </div>
-            <p id="goal-feedback" class="roadmap-feedback" aria-live="polite"></p>
-          </form>
+          <ol id="plans-list" class="plans-constellation"></ol>
         </div>
       </section>
 
       <!-- =====================================================
-           CAPÍTULO 05: CUATRO PRELUDIOS (UNO POR UNO)
+           CAPÍTULO 04: CUATRO PRELUDIOS (UNO POR UNO)
            ===================================================== -->
       <section id="preludios" class="preludes-section">
         <div class="container container--narrow">
           <header class="section-header">
-            <p class="section-kicker section-kicker--dark">Capítulo 05 · Juegos Previos</p>
+            <p class="section-kicker section-kicker--dark">Capítulo 04 · Juegos Previos</p>
             <h2 class="section-title section-title--dark">Cuatro pequeños preludios antes de la carta</h2>
             <p class="section-lead section-lead--dark">
               Cada detalle aparece uno por uno como una llave mágica hacia la caja de regalo final.

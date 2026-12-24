@@ -460,11 +460,6 @@
   const heroContent = document.getElementById('hero-content');
   const heroSleighTrack = document.getElementById('hero-sleigh-track');
   const heroStarsEl = document.getElementById('hero-stars');
-  const winterHills = document.getElementById('winter-hills');
-  const winterFlakes = document.getElementById('winter-flakes');
-  const santaCard = document.getElementById('santa-card');
-  const snowmanCard = document.getElementById('snowman-card');
-  const floralPhotoCard = document.getElementById('floral-photo-card');
   const giftBoxBtn = document.getElementById('btn-gift-box');
 
   const STAR_SPECS = [
@@ -501,11 +496,6 @@
     starEls.forEach(({ el, p }) => {
       el.style.transform = `translate3d(${cursorX * -26 * p}px, ${cursorY * -20 * p}px, 0)`;
     });
-    winterHills.style.transform = `translate3d(${cursorX * -22}px, ${cursorY * -8}px, 0)`;
-    winterFlakes.style.transform = `translate3d(${cursorX * 16}px, ${cursorY * 12}px, 0)`;
-    santaCard.style.transform = `translate3d(${cursorX * 12}px, ${cursorY * 7}px, 0)`;
-    snowmanCard.style.transform = `translate3d(${cursorX * -12}px, ${cursorY * 8}px, 0)`;
-    floralPhotoCard.style.transform = `translate3d(${cursorX * -8}px, ${cursorY * -6}px, 0)`;
     giftBoxBtn.style.transform = `perspective(800px) rotateY(${cursorX * 12}deg) rotateX(${cursorY * -8}deg)`;
   }
 
@@ -613,56 +603,40 @@
 
   document.getElementById('btn-begin').addEventListener('click', () => {
     if (!sound.enabled) sound.setEnabled(true);
-    document.getElementById('escena-invierno').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('nota-inicial').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   /* -------------------------------------------------------------------
-   * 5. SANTA CLAUS & MUÑECO DE NIEVE
+   * 5. SIGNIFICADO DEL RAMO (VISIBLE AL PASAR EL MOUSE)
    * ------------------------------------------------------------------- */
-  const santaNotes = [
-    'Toca a Santa para escuchar los cascabeles del trineo.',
-    '¡Jo, jo, jo! Santa guardó un deseo dorado para ti.',
-    'El trineo está casi listo para despegar rumbo al 25 de diciembre.',
-  ];
-  const snowmanNotes = [
-    'Saluda al muñeco de nieve y hazlo brincar entre copos.',
-    'Él cuida que la nieve caiga suave sobre tu carta.',
-    'Su bufanda roja se agita con cada risa tuya.',
-  ];
-  let santaCount = 0;
-  let snowmanCount = 0;
+  const BOUQUET_MEANINGS = {
+    poinsettia: {
+      title: 'Nochebuena · Alegría y buen deseo',
+      text: 'Simboliza volver a empezar con ilusión cada diciembre y llenar de calor a quien más quieres.',
+    },
+    roses: {
+      title: 'Rosas de Invierno · Paz y cariño sincero',
+      text: 'Unen la calma de la rosa blanca con la ternura de la rosa roja: quererte sin prisas y cuidar tu sonrisa.',
+    },
+    wreath: {
+      title: 'Corona de acebo, pino y lavanda · Constancia y calma',
+      text: 'Lo que se mantiene vivo incluso en invierno: acompañarnos con confianza en cada estación que venga.',
+    },
+  };
 
-  const svgSanta = document.getElementById('svg-santa');
-  const santaNoteEl = document.getElementById('santa-note');
-  const santaCountEl = document.getElementById('santa-count');
+  const bouquetMeaningBar = document.getElementById('bouquet-meaning-bar');
+  const bouquetMeaningTitle = document.getElementById('bouquet-meaning-title');
+  const bouquetMeaningText = document.getElementById('bouquet-meaning-text');
 
-  document.getElementById('btn-santa').addEventListener('click', () => {
-    sound.sleigh();
-    svgSanta.classList.remove('is-cheering');
-    void svgSanta.offsetWidth;
-    svgSanta.classList.add('is-cheering');
-    santaCount += 1;
-    santaNoteEl.textContent = santaNotes[santaCount % santaNotes.length];
-    santaCountEl.textContent = `Saludos · ${santaCount}`;
-    santaCountEl.classList.remove('hidden');
-    window.setTimeout(() => svgSanta.classList.remove('is-cheering'), 700);
-  });
+  function updateBouquetMeaning(style) {
+    const info = BOUQUET_MEANINGS[style] || BOUQUET_MEANINGS.poinsettia;
+    if (bouquetMeaningTitle) bouquetMeaningTitle.textContent = info.title;
+    if (bouquetMeaningText) bouquetMeaningText.textContent = info.text;
+  }
 
-  const svgSnowman = document.getElementById('svg-snowman');
-  const snowmanNoteEl = document.getElementById('snowman-note');
-  const snowmanCountEl = document.getElementById('snowman-count');
-
-  document.getElementById('btn-snowman').addEventListener('click', () => {
-    sound.chime([659.25, 783.99, 1046.5], 0.06, 0.16);
-    svgSnowman.classList.remove('is-cheering');
-    void svgSnowman.offsetWidth;
-    svgSnowman.classList.add('is-cheering');
-    snowmanCount += 1;
-    snowmanNoteEl.textContent = snowmanNotes[snowmanCount % snowmanNotes.length];
-    snowmanCountEl.textContent = `Brincos · ${snowmanCount}`;
-    snowmanCountEl.classList.remove('hidden');
-    window.setTimeout(() => svgSnowman.classList.remove('is-cheering'), 700);
-  });
+  function showBouquetMeaning(visible) {
+    if (bouquetMeaningBar) bouquetMeaningBar.classList.toggle('is-visible', visible);
+  }
 
   /* -------------------------------------------------------------------
    * 6. RAMO DE FLORES 2D INTERACTIVO (Canvas)
@@ -1072,13 +1046,19 @@
   }
   window.requestAnimationFrame(tickBouquet);
 
+  function selectBouquetByStyle(style) {
+    bouquetStyle = style;
+    bouquetButtons.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-bouquet') === style));
+    bloom = 0.18;
+    setBloomUI();
+    updateBouquetMeaning(style);
+    sound.chime([523.25, 659.25, 783.99], 0.06, 0.14);
+  }
+
   bouquetButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      bouquetStyle = btn.getAttribute('data-bouquet');
-      bouquetButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
-      bloom = 0.14;
-      setBloomUI();
-      sound.chime([523.25, 659.25, 783.99], 0.06, 0.14);
+      const style = btn.getAttribute('data-bouquet');
+      selectBouquetByStyle(style);
     });
   });
 
@@ -1090,12 +1070,16 @@
     sound.flower(0.4);
   });
 
+  bouquetStage.addEventListener('pointerenter', () => {
+    showBouquetMeaning(true);
+  });
   bouquetStage.addEventListener('pointermove', (e) => {
     const rect = bouquetStage.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width;
     const ny = (e.clientY - rect.top) / rect.height;
     bPointer = { x: nx, y: ny, active: true };
     bInteracting = true;
+    showBouquetMeaning(true);
     if (bloom < 1) {
       bloom = Math.min(1, bloom + 0.03);
       setBloomUI();
@@ -1106,7 +1090,10 @@
   bouquetStage.addEventListener('pointerleave', () => {
     bPointer.active = false;
     bInteracting = false;
+    showBouquetMeaning(false);
   });
+  bouquetStage.addEventListener('focus', () => showBouquetMeaning(true));
+  bouquetStage.addEventListener('blur', () => showBouquetMeaning(false));
 
   function tapBloom() {
     bloom = Math.min(1, bloom + 0.34);
@@ -1873,59 +1860,425 @@
 
   let reasonIndex = 0;
   let reasonsViewAll = false;
+  const SCRATCH_KEY = 'navidad_contigo_reasons_scratched_v1';
+
+  function loadScratchedSet() {
+    try {
+      const raw = window.localStorage.getItem(SCRATCH_KEY);
+      if (!raw) return new Set();
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return new Set();
+      return new Set(parsed.filter((n) => Number.isInteger(n) && n >= 0 && n < REASONS.length));
+    } catch {
+      return new Set();
+    }
+  }
+
+  const scratchedReasons = loadScratchedSet();
+  let scratchedOrder = [...scratchedReasons].reverse();
+  let autoAdvanceTimer = null;
+
+  function clearAutoAdvance() {
+    if (autoAdvanceTimer) {
+      window.clearTimeout(autoAdvanceTimer);
+      autoAdvanceTimer = null;
+    }
+    if (reasonCardEl) reasonCardEl.classList.remove('is-advancing');
+  }
+
+  function saveScratchedSet() {
+    try {
+      window.localStorage.setItem(SCRATCH_KEY, JSON.stringify([...scratchedReasons]));
+    } catch {
+      // Sin acceso a localStorage
+    }
+  }
+
   const reasonsCounterEl = document.getElementById('reasons-counter');
   const reasonNumberEl = document.getElementById('reason-number');
   const reasonTextEl = document.getElementById('reason-text');
-  const reasonFillEl = document.getElementById('reason-progress-fill');
+  const reasonRevealedTagEl = document.getElementById('reason-revealed-tag');
   const reasonCardEl = document.getElementById('reason-active-card');
+  const scratchCanvas = document.getElementById('reason-scratch-canvas');
+  const scratchCtx = scratchCanvas ? scratchCanvas.getContext('2d') : null;
+  const scratchPercentEl = document.getElementById('scratch-percent');
+  const btnReasonReveal = document.getElementById('btn-reason-reveal');
+  const btnReasonRescratch = document.getElementById('btn-reason-rescratch');
+  const reasonsNumberRailEl = document.getElementById('reasons-number-rail');
   const reasonsDeckEl = document.getElementById('reasons-deck');
   const reasonsGridEl = document.getElementById('reasons-grid');
   const btnToggleReasons = document.getElementById('btn-toggle-reasons-view');
+  const scratchedArchiveEl = document.getElementById('scratched-archive');
+  const scratchedArchiveTitleEl = document.getElementById('scratched-archive-title');
+  const scratchedArchiveListEl = document.getElementById('scratched-archive-list');
+  const btnResetScratched = document.getElementById('btn-reset-scratched');
+
+  let isScratching = false;
+  let lastScratchPt = null;
+  let scratchMoveCount = 0;
+
+  function drawScratchFoil(numLabel) {
+    if (!scratchCanvas || !scratchCtx || !reasonCardEl) return;
+    const rect = reasonCardEl.getBoundingClientRect();
+    const w = Math.max(260, Math.round(rect.width || reasonCardEl.offsetWidth || 640));
+    const h = Math.max(230, Math.round(rect.height || reasonCardEl.offsetHeight || 240));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    scratchCanvas.width = Math.round(w * dpr);
+    scratchCanvas.height = Math.round(h * dpr);
+    scratchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    scratchCtx.globalCompositeOperation = 'source-over';
+
+    // Metallic champagne-to-bronze gradient
+    const grad = scratchCtx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#c89b32');
+    grad.addColorStop(0.28, '#f0d78e');
+    grad.addColorStop(0.55, '#d4af37');
+    grad.addColorStop(0.82, '#f5e1a2');
+    grad.addColorStop(1, '#b6891f');
+    scratchCtx.fillStyle = grad;
+    scratchCtx.fillRect(0, 0, w, h);
+
+    // Subtle brushed foil texture
+    scratchCtx.fillStyle = 'rgba(255, 253, 249, 0.14)';
+    for (let y = 0; y < h; y += 6) {
+      scratchCtx.fillRect(0, y, w, 1);
+    }
+    scratchCtx.fillStyle = 'rgba(92, 60, 8, 0.08)';
+    for (let x = 0; x < w; x += 28) {
+      scratchCtx.fillRect(x, 0, 1, h);
+    }
+
+    // Inner double gold hairline frame
+    scratchCtx.strokeStyle = 'rgba(59, 10, 20, 0.28)';
+    scratchCtx.lineWidth = 1.25;
+    scratchCtx.strokeRect(14, 14, w - 28, h - 28);
+    scratchCtx.strokeStyle = 'rgba(255, 253, 249, 0.48)';
+    scratchCtx.lineWidth = 1;
+    scratchCtx.strokeRect(19, 19, w - 38, h - 38);
+
+    // Ticket typography
+    scratchCtx.fillStyle = '#3b0a14';
+    scratchCtx.textAlign = 'center';
+    scratchCtx.textBaseline = 'middle';
+    scratchCtx.font = '600 13px "Plus Jakarta Sans", system-ui, sans-serif';
+    scratchCtx.fillText(`RASPADITO · RAZÓN ${numLabel}`, w / 2, h / 2 - 28);
+
+    scratchCtx.font = 'italic 600 28px "Playfair Display", Georgia, serif';
+    scratchCtx.fillText('Raspa aquí', w / 2, h / 2 + 4);
+
+    scratchCtx.fillStyle = 'rgba(59, 10, 20, 0.72)';
+    scratchCtx.font = '500 13px "Plus Jakarta Sans", system-ui, sans-serif';
+    scratchCtx.fillText('Desliza tu dedo o cursor para descubrirla', w / 2, h / 2 + 38);
+  }
+
+  function computeScratchedRatio() {
+    if (!scratchCanvas || !scratchCtx) return 0;
+    const w = scratchCanvas.width;
+    const h = scratchCanvas.height;
+    if (!w || !h) return 0;
+    const img = scratchCtx.getImageData(0, 0, w, h).data;
+    const step = 32;
+    let total = 0;
+    let cleared = 0;
+    for (let i = 3; i < img.length; i += 4 * step) {
+      total += 1;
+      if (img[i] < 128) cleared += 1;
+    }
+    return total ? cleared / total : 0;
+  }
+
+  function renderScratchedArchive() {
+    if (!scratchedArchiveEl || !scratchedArchiveListEl) return;
+    if (scratchedOrder.length === 0) {
+      scratchedArchiveEl.classList.add('hidden');
+      scratchedArchiveListEl.innerHTML = '';
+      return;
+    }
+    scratchedArchiveEl.classList.remove('hidden');
+    if (scratchedArchiveTitleEl) {
+      scratchedArchiveTitleEl.textContent =
+        scratchedOrder.length === REASONS.length
+          ? `¡Descubriste las ${REASONS.length} razones!`
+          : `Razones que ya descubriste · ${scratchedOrder.length} de ${REASONS.length}`;
+    }
+    scratchedArchiveListEl.innerHTML = '';
+    scratchedOrder.forEach((idx, pos) => {
+      const card = document.createElement('article');
+      card.className = 'scratched-archive-card' + (pos === 0 ? ' is-latest' : '');
+      const num = document.createElement('span');
+      num.className = 'scratched-archive-num';
+      num.textContent = String(idx + 1).padStart(2, '0');
+      const p = document.createElement('p');
+      p.className = 'scratched-archive-text';
+      p.textContent = `“${REASONS[idx]}”`;
+      card.appendChild(num);
+      card.appendChild(p);
+      scratchedArchiveListEl.appendChild(card);
+    });
+  }
+
+  function findNextUnscratchedIndex(fromIdx) {
+    for (let offset = 1; offset <= REASONS.length; offset++) {
+      const candidate = (fromIdx + offset) % REASONS.length;
+      if (!scratchedReasons.has(candidate)) return candidate;
+    }
+    return -1;
+  }
+
+  function revealActiveReason(silent = false) {
+    const already = scratchedReasons.has(reasonIndex);
+    const revealedIdx = reasonIndex;
+    scratchedReasons.add(revealedIdx);
+    scratchedOrder = [revealedIdx, ...scratchedOrder.filter((i) => i !== revealedIdx)];
+    saveScratchedSet();
+    reasonCardEl.classList.add('is-revealed');
+    if (reasonRevealedTagEl) reasonRevealedTagEl.classList.remove('hidden');
+    if (btnReasonReveal) btnReasonReveal.classList.add('hidden');
+    if (btnReasonRescratch) btnReasonRescratch.classList.remove('hidden');
+    updateReasonsCounter();
+    renderReasonsNumberRail();
+    renderReasonsGrid();
+    renderScratchedArchive();
+
+    const nextUnscratched = findNextUnscratchedIndex(revealedIdx);
+    if (!already && !silent) {
+      sound.chime([587.33, 739.99, 880, 1174.66], 0.055, 0.14);
+      if (scratchedReasons.size === REASONS.length && !prefersReduced) {
+        launchFireworksShow(3);
+      }
+    }
+
+    clearAutoAdvance();
+    if (!already && nextUnscratched !== -1) {
+      if (scratchPercentEl) scratchPercentEl.textContent = '¡Descubierta! Guardando abajo y pasando a la siguiente…';
+      autoAdvanceTimer = window.setTimeout(() => {
+        reasonCardEl.classList.add('is-advancing');
+        autoAdvanceTimer = window.setTimeout(() => {
+          reasonIndex = nextUnscratched;
+          reasonCardEl.classList.remove('is-advancing');
+          renderActiveReason();
+        }, prefersReduced ? 60 : 260);
+      }, prefersReduced ? 180 : 1050);
+    } else if (scratchPercentEl) {
+      scratchPercentEl.textContent =
+        nextUnscratched === -1 ? '¡Todas las 20 razones descubiertas!' : 'Razón descubierta';
+    }
+  }
+
+  function updateReasonsCounter() {
+    const num = String(reasonIndex + 1).padStart(2, '0');
+    reasonsCounterEl.textContent = `Razón ${num} de ${REASONS.length} · ${scratchedReasons.size} descubiertas`;
+  }
+
+  function renderReasonsNumberRail() {
+    if (!reasonsNumberRailEl) return;
+    reasonsNumberRailEl.innerHTML = '';
+    REASONS.forEach((_, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'reason-dot-btn';
+      if (scratchedReasons.has(idx)) btn.classList.add('is-revealed');
+      if (idx === reasonIndex) btn.classList.add('is-current');
+      btn.textContent = String(idx + 1).padStart(2, '0');
+      btn.setAttribute(
+        'aria-label',
+        scratchedReasons.has(idx) ? `Ver razón ${idx + 1} (descubierta)` : `Ir al raspadito ${idx + 1}`
+      );
+      btn.addEventListener('click', () => {
+        clearAutoAdvance();
+        reasonIndex = idx;
+        renderActiveReason();
+      });
+      reasonsNumberRailEl.appendChild(btn);
+    });
+  }
 
   function renderActiveReason() {
     const num = String(reasonIndex + 1).padStart(2, '0');
-    reasonsCounterEl.textContent = `Razón ${num} de ${REASONS.length}`;
+    const isRevealed = scratchedReasons.has(reasonIndex);
+    updateReasonsCounter();
     reasonNumberEl.textContent = num;
     reasonTextEl.textContent = `“${REASONS[reasonIndex]}”`;
-    reasonFillEl.style.width = `${((reasonIndex + 1) / REASONS.length) * 100}%`;
-    reasonCardEl.style.animation = 'none';
-    void reasonCardEl.offsetWidth;
-    reasonCardEl.style.animation = '';
+    reasonCardEl.classList.toggle('is-revealed', isRevealed);
+    if (reasonRevealedTagEl) reasonRevealedTagEl.classList.toggle('hidden', !isRevealed);
+    if (btnReasonReveal) btnReasonReveal.classList.toggle('hidden', isRevealed);
+    if (btnReasonRescratch) btnReasonRescratch.classList.toggle('hidden', !isRevealed);
+    if (scratchPercentEl) {
+      scratchPercentEl.textContent = isRevealed
+        ? 'Razón descubierta'
+        : 'Desliza sobre el papel dorado para raspar';
+    }
+    scratchMoveCount = 0;
+    if (!isRevealed) {
+      drawScratchFoil(num);
+    }
+    renderReasonsNumberRail();
+    renderScratchedArchive();
   }
 
   function renderReasonsGrid() {
     reasonsGridEl.innerHTML = '';
     REASONS.forEach((text, i) => {
+      const unlocked = scratchedReasons.has(i);
       const card = document.createElement('article');
-      card.className = 'reason-mini-card';
+      card.className = 'reason-mini-card' + (unlocked ? '' : ' is-locked');
       const num = document.createElement('span');
       num.className = 'reason-mini-num';
       num.textContent = String(i + 1).padStart(2, '0');
       const p = document.createElement('p');
       p.className = 'reason-mini-text';
-      p.textContent = text;
+      p.textContent = unlocked ? text : 'Toca para abrir y raspar esta razón';
       card.appendChild(num);
       card.appendChild(p);
+      if (!unlocked) {
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        const openIt = () => {
+          reasonIndex = i;
+          reasonsViewAll = false;
+          reasonsDeckEl.classList.remove('hidden');
+          reasonsGridEl.classList.add('hidden');
+          btnToggleReasons.textContent = 'Ver las 20 juntas';
+          renderActiveReason();
+        };
+        card.addEventListener('click', openIt);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openIt();
+          }
+        });
+      }
       reasonsGridEl.appendChild(card);
     });
   }
 
+  if (scratchCanvas && scratchCtx) {
+    const getPos = (e) => {
+      const rect = scratchCanvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+      };
+    };
+
+    const eraseAt = (pt) => {
+      if (scratchedReasons.has(reasonIndex)) return;
+      scratchCtx.globalCompositeOperation = 'destination-out';
+      scratchCtx.lineCap = 'round';
+      scratchCtx.lineJoin = 'round';
+      scratchCtx.lineWidth = 44;
+      scratchCtx.beginPath();
+      if (lastScratchPt) {
+        scratchCtx.moveTo(lastScratchPt.x, lastScratchPt.y);
+        scratchCtx.lineTo(pt.x, pt.y);
+        scratchCtx.stroke();
+      }
+      scratchCtx.beginPath();
+      scratchCtx.arc(pt.x, pt.y, 22, 0, Math.PI * 2);
+      scratchCtx.fill();
+      lastScratchPt = pt;
+
+      scratchMoveCount += 1;
+      if (scratchMoveCount % 6 === 0) {
+        const ratio = computeScratchedRatio();
+        const pct = Math.min(100, Math.round(ratio * 100));
+        if (scratchPercentEl) scratchPercentEl.textContent = `Raspado · ${pct}%`;
+        if (ratio >= 0.42) {
+          revealActiveReason(false);
+        }
+      }
+    };
+
+    scratchCanvas.addEventListener('pointerdown', (e) => {
+      if (scratchedReasons.has(reasonIndex)) return;
+      isScratching = true;
+      lastScratchPt = null;
+      if (scratchCanvas.setPointerCapture) {
+        try { scratchCanvas.setPointerCapture(e.pointerId); } catch {}
+      }
+      eraseAt(getPos(e));
+    });
+
+    scratchCanvas.addEventListener('pointermove', (e) => {
+      if (!isScratching) return;
+      eraseAt(getPos(e));
+    });
+
+    const stopScratch = () => {
+      if (!isScratching) return;
+      isScratching = false;
+      lastScratchPt = null;
+      if (!scratchedReasons.has(reasonIndex)) {
+        const ratio = computeScratchedRatio();
+        if (ratio >= 0.42) {
+          revealActiveReason(false);
+        } else if (scratchPercentEl) {
+          scratchPercentEl.textContent = `Raspado · ${Math.min(100, Math.round(ratio * 100))}%`;
+        }
+      }
+    };
+
+    scratchCanvas.addEventListener('pointerup', stopScratch);
+    scratchCanvas.addEventListener('pointercancel', stopScratch);
+    window.addEventListener('resize', () => {
+      if (!reasonsViewAll && !scratchedReasons.has(reasonIndex)) {
+        drawScratchFoil(String(reasonIndex + 1).padStart(2, '0'));
+      }
+    });
+  }
+
+  if (btnReasonReveal) {
+    btnReasonReveal.addEventListener('click', () => revealActiveReason(false));
+  }
+  if (btnReasonRescratch) {
+    btnReasonRescratch.addEventListener('click', () => {
+      clearAutoAdvance();
+      scratchedReasons.delete(reasonIndex);
+      scratchedOrder = scratchedOrder.filter((i) => i !== reasonIndex);
+      saveScratchedSet();
+      renderActiveReason();
+      renderReasonsGrid();
+    });
+  }
+
+  if (btnResetScratched) {
+    btnResetScratched.addEventListener('click', () => {
+      clearAutoAdvance();
+      scratchedReasons.clear();
+      scratchedOrder = [];
+      reasonIndex = 0;
+      saveScratchedSet();
+      renderActiveReason();
+      renderReasonsGrid();
+    });
+  }
+
   document.getElementById('btn-reason-prev').addEventListener('click', () => {
+    clearAutoAdvance();
     reasonIndex = (reasonIndex - 1 + REASONS.length) % REASONS.length;
     sound.flower(reasonIndex / REASONS.length);
     renderActiveReason();
   });
 
   document.getElementById('btn-reason-next').addEventListener('click', () => {
+    clearAutoAdvance();
     reasonIndex = (reasonIndex + 1) % REASONS.length;
     sound.flower(reasonIndex / REASONS.length);
     renderActiveReason();
   });
 
   document.getElementById('btn-reason-random').addEventListener('click', () => {
+    clearAutoAdvance();
     let next = reasonIndex;
-    while (next === reasonIndex) {
-      next = Math.floor(Math.random() * REASONS.length);
+    const unrevealed = REASONS.map((_, i) => i).filter((i) => !scratchedReasons.has(i) && i !== reasonIndex);
+    if (unrevealed.length > 0) {
+      next = unrevealed[Math.floor(Math.random() * unrevealed.length)];
+    } else {
+      while (next === reasonIndex) {
+        next = Math.floor(Math.random() * REASONS.length);
+      }
     }
     reasonIndex = next;
     sound.chime([587.33, 739.99, 880], 0.05, 0.14);
@@ -1933,346 +2286,1075 @@
   });
 
   btnToggleReasons.addEventListener('click', () => {
+    clearAutoAdvance();
     reasonsViewAll = !reasonsViewAll;
     reasonsDeckEl.classList.toggle('hidden', reasonsViewAll);
     reasonsGridEl.classList.toggle('hidden', !reasonsViewAll);
-    btnToggleReasons.textContent = reasonsViewAll ? 'Ver una por una' : 'Ver las 20 juntas';
+    btnToggleReasons.textContent = reasonsViewAll ? 'Volver al raspadito' : 'Ver las 20 juntas';
+    if (!reasonsViewAll && !scratchedReasons.has(reasonIndex)) {
+      drawScratchFoil(String(reasonIndex + 1).padStart(2, '0'));
+    }
   });
 
   /* -------------------------------------------------------------------
-   * 11. HOJA DE RUTA DE METAS PARA EL PRÓXIMO AÑO
+   * 10B. BOLA DE NIEVE NAVIDEÑA (DOS MUÑECOS SALUDANDO)
+   * ------------------------------------------------------------------- */
+  const snowGlobeStage = document.getElementById('snow-globe-stage');
+  const snowGlobeCanvas = document.getElementById('snow-globe-canvas');
+  const snowGlobeCaption = document.getElementById('snow-globe-caption');
+  const snowGlobePhraseEl = document.getElementById('snow-globe-phrase');
+
+  if (snowGlobeStage && snowGlobeCanvas) {
+    const LOVE_PHRASES = [
+      '«Contigo hasta el frío se siente bonito.»',
+      '«Mi lugar favorito este diciembre es donde estés tú.»',
+      '«Coincidir contigo ha sido mi mejor regalo de Navidad.»',
+      '«Qué suerte la mía de encontrarte en este camino.»',
+      '«Tu sonrisa ilumina más que todas las luces de diciembre.»',
+      '«Ojalá cada Navidad desde ahora nos encuentre juntos.»',
+      '«Me encanta cómo haces que lo sencillo se vuelva especial.»',
+      '«Gracias por llegar a mi vida y llenarla de calma.»',
+      '«De todos los deseos de este año, tú eres el más bonito.»',
+      '«Quiero coleccionar mil inviernos más a tu lado.»',
+    ];
+    let lovePhraseIdx = 0;
+    let phraseTimer = null;
+    let phraseSwapTimer = null;
+
+    function showNextLovePhrase() {
+      if (!snowGlobePhraseEl) return;
+      const phrase = LOVE_PHRASES[lovePhraseIdx % LOVE_PHRASES.length];
+      lovePhraseIdx = (lovePhraseIdx + 1) % LOVE_PHRASES.length;
+      if (phraseSwapTimer !== null) {
+        window.clearTimeout(phraseSwapTimer);
+        phraseSwapTimer = null;
+      }
+      if (snowGlobePhraseEl.classList.contains('is-visible')) {
+        snowGlobePhraseEl.classList.remove('is-visible');
+        phraseSwapTimer = window.setTimeout(() => {
+          snowGlobePhraseEl.textContent = phrase;
+          snowGlobePhraseEl.classList.add('is-visible');
+        }, 220);
+      } else {
+        snowGlobePhraseEl.textContent = phrase;
+        void snowGlobePhraseEl.offsetWidth;
+        snowGlobePhraseEl.classList.add('is-visible');
+      }
+    }
+
+    function startPhraseCycle() {
+      showNextLovePhrase();
+      if (phraseTimer !== null) window.clearInterval(phraseTimer);
+      phraseTimer = window.setInterval(showNextLovePhrase, 3600);
+    }
+
+    function stopPhraseCycle() {
+      if (phraseTimer !== null) {
+        window.clearInterval(phraseTimer);
+        phraseTimer = null;
+      }
+      if (phraseSwapTimer !== null) {
+        window.clearTimeout(phraseSwapTimer);
+        phraseSwapTimer = null;
+      }
+      if (snowGlobePhraseEl) {
+        snowGlobePhraseEl.classList.remove('is-visible');
+      }
+    }
+
+    const gCtx = snowGlobeCanvas.getContext('2d');
+    const gState = {
+      hover: false,
+      energy: 0, // 0 idle -> 1 active hover/shake
+      shake: 0,
+      px: 0.5,
+      py: 0.45,
+      vx: 0,
+      vy: 0,
+      lastMoveX: 0.5,
+      lastMoveY: 0.45,
+      lastChimeMs: 0,
+      time: 0,
+      w: 0,
+      h: 0,
+    };
+
+    const gStars = Array.from({ length: 28 }, (_, i) => ({
+      angle: ((i * 137.5) % 360) * (Math.PI / 180),
+      dist: 0.25 + ((i * 29) % 62) / 100,
+      r: 0.8 + (i % 3) * 0.55,
+      phase: i * 0.9,
+      speed: 0.9 + (i % 4) * 0.35,
+    }));
+
+    const gFlakes = Array.from({ length: 92 }, (_, i) => {
+      const layer = i < 36 ? 0 : i < 72 ? 1 : 2;
+      return {
+        x: Math.random() * 2 - 1,
+        y: Math.random() * 2 - 1,
+        r: layer === 0 ? 1.1 + Math.random() * 1.1 : layer === 1 ? 1.9 + Math.random() * 1.4 : 2.8 + Math.random() * 1.5,
+        vy: layer === 0 ? 0.0016 + Math.random() * 0.0011 : layer === 1 ? 0.0028 + Math.random() * 0.0014 : 0.0042 + Math.random() * 0.0018,
+        drift: (Math.random() - 0.5) * 0.0022,
+        swayFreq: 0.55 + Math.random() * 0.9,
+        swayPhase: Math.random() * Math.PI * 2,
+        alpha: layer === 0 ? 0.48 + Math.random() * 0.28 : layer === 1 ? 0.72 + Math.random() * 0.2 : 0.88 + Math.random() * 0.12,
+        layer,
+        sx: 0,
+        sy: 0,
+      };
+    });
+
+    const gSparkles = Array.from({ length: 7 }, (_, i) => ({
+      offsetX: (Math.random() - 0.5) * 0.28,
+      progress: i / 7,
+      speed: 0.14 + Math.random() * 0.08,
+      size: 3.5 + Math.random() * 2.5,
+    }));
+
+    function resizeSnowGlobe() {
+      const rect = snowGlobeStage.getBoundingClientRect();
+      const w = Math.max(220, Math.round(rect.width || 360));
+      const h = Math.max(240, Math.round(rect.height || 382));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      gState.w = w;
+      gState.h = h;
+      snowGlobeCanvas.width = Math.round(w * dpr);
+      snowGlobeCanvas.height = Math.round(h * dpr);
+      gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function triggerGlobeShake() {
+      gState.shake = 1;
+      gState.energy = 1;
+      snowGlobeStage.classList.remove('is-shaking');
+      void snowGlobeStage.offsetWidth;
+      snowGlobeStage.classList.add('is-shaking');
+      gFlakes.forEach((f) => {
+        f.sx += (Math.random() - 0.5) * 0.026;
+        f.sy -= 0.008 + Math.random() * 0.018;
+      });
+      const now = performance.now();
+      if (now - gState.lastChimeMs > 600) {
+        gState.lastChimeMs = now;
+        sound.sleigh();
+      }
+      showNextLovePhrase();
+      if (snowGlobeCaption) {
+        snowGlobeCaption.textContent = 'Toca de nuevo para leer otra frase';
+      }
+    }
+
+    const updateGlobePointer = (e) => {
+      const rect = snowGlobeStage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      gState.vx = (nx - gState.lastMoveX) * 0.42;
+      gState.vy = (ny - gState.lastMoveY) * 0.42;
+      gState.lastMoveX = nx;
+      gState.lastMoveY = ny;
+      gState.px = nx;
+      gState.py = ny;
+    };
+
+    snowGlobeStage.addEventListener('pointerenter', (e) => {
+      gState.hover = true;
+      updateGlobePointer(e);
+      const now = performance.now();
+      if (now - gState.lastChimeMs > 900) {
+        gState.lastChimeMs = now;
+        sound.chime([783.99, 1046.5], 0.06, 0.08);
+      }
+      startPhraseCycle();
+      if (snowGlobeCaption) {
+        snowGlobeCaption.textContent = 'Mantén el mouse o toca para ver otra frase';
+      }
+    });
+
+    snowGlobeStage.addEventListener('pointermove', (e) => {
+      gState.hover = true;
+      updateGlobePointer(e);
+    });
+
+    snowGlobeStage.addEventListener('pointerleave', () => {
+      gState.hover = false;
+      gState.vx = 0;
+      gState.vy = 0;
+      stopPhraseCycle();
+      if (snowGlobeCaption) {
+        snowGlobeCaption.textContent = 'Pasa el mouse sobre la bola para leer una frase · Toca para agitar la nieve';
+      }
+    });
+
+    snowGlobeStage.addEventListener('click', triggerGlobeShake);
+    snowGlobeStage.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerGlobeShake();
+      }
+    });
+    snowGlobeStage.addEventListener('animationend', () => {
+      snowGlobeStage.classList.remove('is-shaking');
+    });
+
+    window.addEventListener('resize', resizeSnowGlobe);
+    resizeSnowGlobe();
+
+    function drawPineTree(cx, baseY, height, width, tint) {
+      gCtx.save();
+      gCtx.fillStyle = tint;
+      for (let tier = 0; tier < 3; tier++) {
+        const ty = baseY - tier * height * 0.25;
+        const th = height * (0.46 - tier * 0.06);
+        const tw = width * (1 - tier * 0.22);
+        gCtx.beginPath();
+        gCtx.moveTo(cx, ty - th);
+        gCtx.quadraticCurveTo(cx + tw * 0.22, ty - th * 0.35, cx + tw * 0.52, ty);
+        gCtx.quadraticCurveTo(cx, ty - th * 0.14, cx - tw * 0.52, ty);
+        gCtx.quadraticCurveTo(cx - tw * 0.22, ty - th * 0.35, cx, ty - th);
+        gCtx.closePath();
+        gCtx.fill();
+
+        // Soft snow cap on each branch tier
+        gCtx.fillStyle = 'rgba(255, 253, 249, 0.72)';
+        gCtx.beginPath();
+        gCtx.moveTo(cx, ty - th);
+        gCtx.quadraticCurveTo(cx + tw * 0.18, ty - th * 0.58, cx + tw * 0.3, ty - th * 0.38);
+        gCtx.quadraticCurveTo(cx, ty - th * 0.52, cx - tw * 0.3, ty - th * 0.38);
+        gCtx.quadraticCurveTo(cx - tw * 0.18, ty - th * 0.58, cx, ty - th);
+        gCtx.closePath();
+        gCtx.fill();
+        gCtx.fillStyle = tint;
+      }
+      gCtx.restore();
+    }
+
+    function drawSnowball(cx, cy, r) {
+      const grad = gCtx.createRadialGradient(
+        cx - r * 0.32,
+        cy - r * 0.34,
+        r * 0.1,
+        cx,
+        cy,
+        r
+      );
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.62, '#f7f4f0');
+      grad.addColorStop(1, '#d3d9e6');
+      gCtx.fillStyle = grad;
+      gCtx.beginPath();
+      gCtx.arc(cx, cy, r, 0, Math.PI * 2);
+      gCtx.fill();
+    }
+
+    function drawHeart(x, y, size, alpha) {
+      gCtx.save();
+      gCtx.translate(x, y);
+      gCtx.scale(size / 10, size / 10);
+      gCtx.globalAlpha = alpha;
+      gCtx.fillStyle = '#f3dc98';
+      gCtx.beginPath();
+      gCtx.moveTo(0, 3);
+      gCtx.bezierCurveTo(-5, -2, -5.5, -7, -2.5, -7);
+      gCtx.bezierCurveTo(-0.8, -7, 0, -5.4, 0, -4.4);
+      gCtx.bezierCurveTo(0, -5.4, 0.8, -7, 2.5, -7);
+      gCtx.bezierCurveTo(5.5, -7, 5, -2, 0, 3);
+      gCtx.closePath();
+      gCtx.fill();
+      gCtx.restore();
+    }
+
+    function drawSnowmanHim(x, baseY, s, t, energy) {
+      const hop = Math.abs(Math.sin(t * (2.6 + energy * 3.8))) * energy * 5.2 * s;
+      const sway = Math.sin(t * (1.7 + energy * 2.1)) * (0.025 + energy * 0.055);
+      const y0 = baseY - hop;
+
+      gCtx.save();
+      // Ground shadow
+      gCtx.fillStyle = 'rgba(72, 62, 88, 0.24)';
+      gCtx.beginPath();
+      gCtx.ellipse(x, baseY + 2 * s, 26 * s * (1 - hop * 0.01), 6.5 * s, 0, 0, Math.PI * 2);
+      gCtx.fill();
+
+      gCtx.translate(x, y0);
+      gCtx.rotate(sway);
+
+      const rBot = 24 * s;
+      const rMid = 18 * s;
+      const rHead = 13.5 * s;
+      const cyBot = -rBot + 2 * s;
+      const cyMid = cyBot - rBot * 0.82 - rMid * 0.72;
+      const cyHead = cyMid - rMid * 0.85 - rHead * 0.72;
+
+      // Left arm (outer waving arm — positive rotates clockwise = upward!)
+      const waveFreq = 3.2 + energy * 5.4;
+      const waveAngle = 0.22 + Math.sin(t * waveFreq) * (0.24 + energy * 0.36);
+      gCtx.save();
+      gCtx.translate(-rMid * 0.78, cyMid - rMid * 0.22);
+      gCtx.rotate(waveAngle);
+      gCtx.strokeStyle = '#5c3b28';
+      gCtx.lineWidth = 3.2 * s;
+      gCtx.lineCap = 'round';
+      gCtx.beginPath();
+      gCtx.moveTo(0, 0);
+      gCtx.quadraticCurveTo(-12 * s, -9 * s, -22 * s, -18 * s);
+      gCtx.stroke();
+      // Twig fingers waving
+      gCtx.lineWidth = 2.1 * s;
+      gCtx.beginPath();
+      gCtx.moveTo(-17 * s, -13 * s);
+      gCtx.lineTo(-22 * s, -24 * s);
+      gCtx.moveTo(-19 * s, -15 * s);
+      gCtx.lineTo(-29 * s, -19 * s);
+      gCtx.stroke();
+      gCtx.restore();
+
+      // Right arm (warmly angled upward toward her)
+      const innerWave = -0.18 + Math.sin(t * 2.1 + 0.6) * (0.08 + energy * 0.14);
+      gCtx.save();
+      gCtx.translate(rMid * 0.78, cyMid - rMid * 0.12);
+      gCtx.rotate(innerWave);
+      gCtx.strokeStyle = '#5c3b28';
+      gCtx.lineWidth = 2.9 * s;
+      gCtx.lineCap = 'round';
+      gCtx.beginPath();
+      gCtx.moveTo(0, 0);
+      gCtx.quadraticCurveTo(9 * s, -3 * s, 16 * s, -8 * s);
+      gCtx.stroke();
+      gCtx.lineWidth = 1.9 * s;
+      gCtx.beginPath();
+      gCtx.moveTo(12 * s, -5 * s);
+      gCtx.lineTo(18 * s, -13 * s);
+      gCtx.stroke();
+      gCtx.restore();
+
+      // Body balls
+      drawSnowball(0, cyBot, rBot);
+      drawSnowball(0, cyMid, rMid);
+
+      // Coal buttons
+      gCtx.fillStyle = '#24171c';
+      [-5 * s, 4 * s, 12.5 * s].forEach((by) => {
+        gCtx.beginPath();
+        gCtx.arc(2 * s, cyMid + by, 2.3 * s, 0, Math.PI * 2);
+        gCtx.fill();
+      });
+
+      // Scarf tail fluttering in breeze
+      const scarfLift = Math.sin(t * (2.6 + energy * 4.5)) * (2.5 + energy * 5) * s;
+      gCtx.save();
+      gCtx.strokeStyle = '#9b1b30';
+      gCtx.lineCap = 'round';
+      gCtx.lineWidth = 7.2 * s;
+      gCtx.beginPath();
+      gCtx.moveTo(-6 * s, cyMid - rMid * 0.78);
+      gCtx.quadraticCurveTo(-15 * s, cyMid - rMid * 0.15 + scarfLift * 0.4, -18 * s, cyMid + 8 * s + scarfLift);
+      gCtx.stroke();
+      // Gold stripe near scarf tip
+      gCtx.strokeStyle = '#f3dc98';
+      gCtx.lineWidth = 1.6 * s;
+      gCtx.beginPath();
+      gCtx.moveTo(-19.5 * s, cyMid + 4.5 * s + scarfLift * 0.85);
+      gCtx.lineTo(-14.2 * s, cyMid + 4.5 * s + scarfLift * 0.85);
+      gCtx.stroke();
+      gCtx.restore();
+
+      // Scarf neck wrap
+      gCtx.fillStyle = '#9b1b30';
+      gCtx.beginPath();
+      gCtx.roundRect(-rMid * 0.76, cyMid - rMid * 1.05, rMid * 1.52, 7.6 * s, 4 * s);
+      gCtx.fill();
+      gCtx.fillStyle = '#b9263e';
+      gCtx.beginPath();
+      gCtx.roundRect(-rMid * 0.68, cyMid - rMid * 1.02, rMid * 1.36, 2.6 * s, 2 * s);
+      gCtx.fill();
+
+      // Head
+      drawSnowball(0, cyHead, rHead);
+
+      // Rosy cheeks
+      gCtx.fillStyle = 'rgba(217, 94, 112, 0.34)';
+      gCtx.beginPath();
+      gCtx.ellipse(-5.2 * s, cyHead + 2.4 * s, 3.1 * s, 1.8 * s, 0, 0, Math.PI * 2);
+      gCtx.ellipse(7.2 * s, cyHead + 1.8 * s, 2.8 * s, 1.7 * s, 0, 0, Math.PI * 2);
+      gCtx.fill();
+
+      // Eyes (slight playful turn toward her)
+      gCtx.fillStyle = '#24171c';
+      const blink = Math.sin(t * 0.9) > 0.985;
+      if (blink) {
+        gCtx.strokeStyle = '#24171c';
+        gCtx.lineWidth = 1.5 * s;
+        gCtx.beginPath();
+        gCtx.moveTo(-4.8 * s, cyHead - 2.6 * s);
+        gCtx.lineTo(-1.8 * s, cyHead - 2.6 * s);
+        gCtx.moveTo(4.1 * s, cyHead - 2.8 * s);
+        gCtx.lineTo(7.1 * s, cyHead - 2.8 * s);
+        gCtx.stroke();
+      } else {
+        gCtx.beginPath();
+        gCtx.arc(-3.2 * s, cyHead - 2.8 * s, 1.9 * s, 0, Math.PI * 2);
+        gCtx.arc(5.4 * s, cyHead - 3.0 * s, 1.9 * s, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.fillStyle = '#ffffff';
+        gCtx.beginPath();
+        gCtx.arc(-3.7 * s, cyHead - 3.4 * s, 0.65 * s, 0, Math.PI * 2);
+        gCtx.arc(4.9 * s, cyHead - 3.6 * s, 0.65 * s, 0, Math.PI * 2);
+        gCtx.fill();
+      }
+
+      // Carrot nose
+      gCtx.fillStyle = '#e07a32';
+      gCtx.beginPath();
+      gCtx.moveTo(1.8 * s, cyHead - 0.6 * s);
+      gCtx.lineTo(10.8 * s, cyHead + 1.0 * s);
+      gCtx.lineTo(1.8 * s, cyHead + 2.7 * s);
+      gCtx.closePath();
+      gCtx.fill();
+
+      // Smiling coal pebbles
+      gCtx.fillStyle = '#24171c';
+      [
+        [-3.6, 5.2],
+        [-1.1, 6.9],
+        [1.9, 7.2],
+        [4.7, 6.4],
+        [6.8, 4.7],
+      ].forEach(([mx, my]) => {
+        gCtx.beginPath();
+        gCtx.arc(mx * s, cyHead + my * s, 1.05 * s, 0, Math.PI * 2);
+        gCtx.fill();
+      });
+
+      // Top hat
+      gCtx.save();
+      gCtx.translate(0, cyHead - rHead * 0.72);
+      gCtx.rotate(-0.08);
+      // Brim
+      gCtx.fillStyle = '#23191d';
+      gCtx.beginPath();
+      gCtx.ellipse(0, 0, 17.5 * s, 4.2 * s, 0, 0, Math.PI * 2);
+      gCtx.fill();
+      // Crown
+      gCtx.fillStyle = '#2a1f24';
+      gCtx.beginPath();
+      gCtx.roundRect(-11 * s, -22 * s, 22 * s, 22 * s, [3 * s, 3 * s, 0, 0]);
+      gCtx.fill();
+      // Crown subtle sheen
+      gCtx.fillStyle = 'rgba(255,255,255,0.08)';
+      gCtx.fillRect(-7.5 * s, -20 * s, 3.8 * s, 18 * s);
+      // Crimson hat band
+      gCtx.fillStyle = '#9b1b30';
+      gCtx.fillRect(-11 * s, -6.5 * s, 22 * s, 5 * s);
+      // Holly sprig on hat band
+      gCtx.fillStyle = '#2d5c3e';
+      gCtx.beginPath();
+      gCtx.ellipse(-8.5 * s, -5.5 * s, 4.2 * s, 2.1 * s, -0.5, 0, Math.PI * 2);
+      gCtx.ellipse(-3.5 * s, -7.2 * s, 4.0 * s, 2.0 * s, 0.45, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.fillStyle = '#e03c55';
+      gCtx.beginPath();
+      gCtx.arc(-6.2 * s, -4.6 * s, 1.8 * s, 0, Math.PI * 2);
+      gCtx.arc(-4.2 * s, -3.5 * s, 1.5 * s, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.restore();
+
+      gCtx.restore();
+    }
+
+    function drawSnowmanHer(x, baseY, s, t, energy) {
+      const hop = Math.abs(Math.sin(t * (2.8 + energy * 3.9) + 1.1)) * energy * 5.8 * s;
+      const sway = Math.sin(t * (1.85 + energy * 2.2) + 1.4) * (0.025 + energy * 0.06);
+      const y0 = baseY - hop;
+
+      gCtx.save();
+      // Ground shadow
+      gCtx.fillStyle = 'rgba(72, 62, 88, 0.24)';
+      gCtx.beginPath();
+      gCtx.ellipse(x, baseY + 2 * s, 24 * s * (1 - hop * 0.01), 6 * s, 0, 0, Math.PI * 2);
+      gCtx.fill();
+
+      gCtx.translate(x, y0);
+      gCtx.rotate(sway);
+
+      const rBot = 22.5 * s;
+      const rMid = 16.5 * s;
+      const rHead = 12.8 * s;
+      const cyBot = -rBot + 2 * s;
+      const cyMid = cyBot - rBot * 0.82 - rMid * 0.72;
+      const cyHead = cyMid - rMid * 0.85 - rHead * 0.72;
+
+      // Left arm (warmly angled upward toward him)
+      const innerWave = 0.18 + Math.sin(t * 2.2 + 1.9) * (0.08 + energy * 0.14);
+      gCtx.save();
+      gCtx.translate(-rMid * 0.76, cyMid - rMid * 0.12);
+      gCtx.rotate(innerWave);
+      gCtx.strokeStyle = '#63402c';
+      gCtx.lineWidth = 2.6 * s;
+      gCtx.lineCap = 'round';
+      gCtx.beginPath();
+      gCtx.moveTo(0, 0);
+      gCtx.quadraticCurveTo(-8 * s, -3 * s, -15 * s, -8 * s);
+      gCtx.stroke();
+      gCtx.lineWidth = 1.7 * s;
+      gCtx.beginPath();
+      gCtx.moveTo(-11 * s, -5 * s);
+      gCtx.lineTo(-17 * s, -13 * s);
+      gCtx.stroke();
+      gCtx.restore();
+
+      // Right arm (outer waving arm — negative rotates counter-clockwise = upward!)
+      const waveFreq = 3.4 + energy * 5.6;
+      const waveAngle = -0.22 + Math.sin(t * waveFreq + 0.7) * (0.24 + energy * 0.36);
+      gCtx.save();
+      gCtx.translate(rMid * 0.76, cyMid - rMid * 0.22);
+      gCtx.rotate(waveAngle);
+      gCtx.strokeStyle = '#63402c';
+      gCtx.lineWidth = 2.9 * s;
+      gCtx.lineCap = 'round';
+      gCtx.beginPath();
+      gCtx.moveTo(0, 0);
+      gCtx.quadraticCurveTo(11 * s, -9 * s, 21 * s, -18 * s);
+      gCtx.stroke();
+      gCtx.lineWidth = 1.9 * s;
+      gCtx.beginPath();
+      gCtx.moveTo(16 * s, -13 * s);
+      gCtx.lineTo(22 * s, -24 * s);
+      gCtx.moveTo(18 * s, -15 * s);
+      gCtx.lineTo(28 * s, -19 * s);
+      gCtx.stroke();
+      gCtx.restore();
+
+      // Body balls
+      drawSnowball(0, cyBot, rBot);
+      drawSnowball(0, cyMid, rMid);
+
+      // Tiny gold-rimmed ruby buttons
+      [-4.5 * s, 4 * s, 12 * s].forEach((by) => {
+        gCtx.fillStyle = '#d4af37';
+        gCtx.beginPath();
+        gCtx.arc(-1.8 * s, cyMid + by, 2.5 * s, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.fillStyle = '#b9263e';
+        gCtx.beginPath();
+        gCtx.arc(-1.8 * s, cyMid + by, 1.5 * s, 0, Math.PI * 2);
+        gCtx.fill();
+      });
+
+      // Flowing champagne & crimson scarf tail
+      const scarfLift = Math.sin(t * (2.8 + energy * 4.6) + 1.1) * (2.5 + energy * 5.2) * s;
+      gCtx.save();
+      gCtx.strokeStyle = '#f3dc98';
+      gCtx.lineCap = 'round';
+      gCtx.lineWidth = 6.8 * s;
+      gCtx.beginPath();
+      gCtx.moveTo(5.5 * s, cyMid - rMid * 0.78);
+      gCtx.quadraticCurveTo(14 * s, cyMid - rMid * 0.1 + scarfLift * 0.4, 17 * s, cyMid + 9 * s + scarfLift);
+      gCtx.stroke();
+      gCtx.strokeStyle = '#9b1b30';
+      gCtx.lineWidth = 1.6 * s;
+      gCtx.beginPath();
+      gCtx.moveTo(13.5 * s, cyMid + 5.5 * s + scarfLift * 0.85);
+      gCtx.lineTo(18.8 * s, cyMid + 5.5 * s + scarfLift * 0.85);
+      gCtx.stroke();
+      gCtx.restore();
+
+      // Scarf wrap + sweet bow
+      gCtx.fillStyle = '#f3dc98';
+      gCtx.beginPath();
+      gCtx.roundRect(-rMid * 0.76, cyMid - rMid * 1.05, rMid * 1.52, 7.2 * s, 4 * s);
+      gCtx.fill();
+      // Little crimson bow at front
+      gCtx.fillStyle = '#b9263e';
+      gCtx.beginPath();
+      gCtx.ellipse(1.5 * s, cyMid - rMid * 0.72, 4.2 * s, 2.6 * s, -0.35, 0, Math.PI * 2);
+      gCtx.ellipse(7.2 * s, cyMid - rMid * 0.72, 4.2 * s, 2.6 * s, 0.35, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.fillStyle = '#f6e09c';
+      gCtx.beginPath();
+      gCtx.arc(4.3 * s, cyMid - rMid * 0.72, 1.8 * s, 0, Math.PI * 2);
+      gCtx.fill();
+
+      // Head
+      drawSnowball(0, cyHead, rHead);
+
+      // Rosy cheeks
+      gCtx.fillStyle = 'rgba(222, 92, 120, 0.42)';
+      gCtx.beginPath();
+      gCtx.ellipse(-6.8 * s, cyHead + 2.0 * s, 3.1 * s, 1.9 * s, 0, 0, Math.PI * 2);
+      gCtx.ellipse(5.0 * s, cyHead + 2.4 * s, 3.1 * s, 1.9 * s, 0, 0, Math.PI * 2);
+      gCtx.fill();
+
+      // Eyes with delicate eyelashes
+      const blink = Math.sin(t * 0.85 + 2.2) > 0.985;
+      gCtx.strokeStyle = '#24171c';
+      gCtx.lineWidth = 1.3 * s;
+      gCtx.lineCap = 'round';
+      if (blink) {
+        gCtx.beginPath();
+        gCtx.moveTo(-6.6 * s, cyHead - 2.6 * s);
+        gCtx.lineTo(-3.6 * s, cyHead - 2.6 * s);
+        gCtx.moveTo(1.7 * s, cyHead - 2.5 * s);
+        gCtx.lineTo(4.7 * s, cyHead - 2.5 * s);
+        gCtx.stroke();
+      } else {
+        gCtx.fillStyle = '#24171c';
+        gCtx.beginPath();
+        gCtx.arc(-5.1 * s, cyHead - 2.8 * s, 1.85 * s, 0, Math.PI * 2);
+        gCtx.arc(3.2 * s, cyHead - 2.6 * s, 1.85 * s, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.fillStyle = '#ffffff';
+        gCtx.beginPath();
+        gCtx.arc(-5.5 * s, cyHead - 3.4 * s, 0.62 * s, 0, Math.PI * 2);
+        gCtx.arc(2.8 * s, cyHead - 3.2 * s, 0.62 * s, 0, Math.PI * 2);
+        gCtx.fill();
+        // Eyelashes
+        gCtx.beginPath();
+        gCtx.moveTo(-6.6 * s, cyHead - 3.8 * s);
+        gCtx.lineTo(-8.2 * s, cyHead - 5.1 * s);
+        gCtx.moveTo(4.6 * s, cyHead - 3.6 * s);
+        gCtx.lineTo(6.3 * s, cyHead - 4.9 * s);
+        gCtx.stroke();
+      }
+
+      // Cute carrot nose pointing slightly left
+      gCtx.fillStyle = '#e07a32';
+      gCtx.beginPath();
+      gCtx.moveTo(-1.8 * s, cyHead - 0.5 * s);
+      gCtx.lineTo(-10.0 * s, cyHead + 1.0 * s);
+      gCtx.lineTo(-1.8 * s, cyHead + 2.5 * s);
+      gCtx.closePath();
+      gCtx.fill();
+
+      // Sweet smile
+      gCtx.strokeStyle = '#24171c';
+      gCtx.lineWidth = 1.45 * s;
+      gCtx.beginPath();
+      gCtx.arc(-1.1 * s, cyHead + 3.0 * s, 4.4 * s, 0.18 * Math.PI, 0.82 * Math.PI);
+      gCtx.stroke();
+
+      // Cozy crimson knit beanie with fluffy ivory brim & pom-pom
+      gCtx.save();
+      gCtx.translate(0, cyHead - rHead * 0.62);
+      gCtx.rotate(0.09);
+      gCtx.fillStyle = '#b1223a';
+      gCtx.beginPath();
+      gCtx.arc(0, 0, 12.2 * s, Math.PI, 0, false);
+      gCtx.lineTo(12.2 * s, 1.5 * s);
+      gCtx.lineTo(-12.2 * s, 1.5 * s);
+      gCtx.closePath();
+      gCtx.fill();
+      // Subtle highlight on beanie
+      gCtx.fillStyle = 'rgba(255, 224, 210, 0.18)';
+      gCtx.beginPath();
+      gCtx.ellipse(-4.5 * s, -5.5 * s, 4.2 * s, 2.2 * s, -0.5, 0, Math.PI * 2);
+      gCtx.fill();
+      // Ivory fluffy cuff
+      gCtx.fillStyle = '#fffdf9';
+      gCtx.beginPath();
+      gCtx.roundRect(-13.8 * s, -2.5 * s, 27.6 * s, 6.4 * s, 3.2 * s);
+      gCtx.fill();
+      gCtx.strokeStyle = 'rgba(200, 185, 165, 0.45)';
+      gCtx.lineWidth = 1 * s;
+      gCtx.stroke();
+      // Pom-pom
+      gCtx.fillStyle = '#fffdf9';
+      gCtx.beginPath();
+      gCtx.arc(0, -13.8 * s, 4.8 * s, 0, Math.PI * 2);
+      gCtx.fill();
+      // Gold bow pinned at the side
+      gCtx.fillStyle = '#d4af37';
+      gCtx.beginPath();
+      gCtx.ellipse(-8.5 * s, -0.5 * s, 3.4 * s, 2.1 * s, -0.4, 0, Math.PI * 2);
+      gCtx.ellipse(-4.2 * s, -1.6 * s, 3.4 * s, 2.1 * s, 0.4, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.restore();
+
+      gCtx.restore();
+    }
+
+    function drawSnowGlobe() {
+      const w = gState.w;
+      const h = gState.h;
+      gCtx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const r = Math.min(w * 0.41, h * 0.382);
+      const cy = r + h * 0.068;
+      const s = r / 128;
+
+      // Grounded shadow beneath pedestal
+      const shadowGrad = gCtx.createRadialGradient(cx, cy + r * 1.16, r * 0.08, cx, cy + r * 1.16, r * 0.85);
+      shadowGrad.addColorStop(0, 'rgba(59, 10, 20, 0.28)');
+      shadowGrad.addColorStop(0.65, 'rgba(59, 10, 20, 0.08)');
+      shadowGrad.addColorStop(1, 'rgba(59, 10, 20, 0)');
+      gCtx.fillStyle = shadowGrad;
+      gCtx.beginPath();
+      gCtx.ellipse(cx, cy + r * 1.17, r * 0.82, r * 0.14, 0, 0, Math.PI * 2);
+      gCtx.fill();
+
+      // Subtle warm outer aura when hovered
+      if (gState.energy > 0.02) {
+        const aura = gCtx.createRadialGradient(cx, cy, r * 0.65, cx, cy, r * 1.18);
+        aura.addColorStop(0, `rgba(212, 175, 55, ${0.18 * gState.energy})`);
+        aura.addColorStop(1, 'rgba(212, 175, 55, 0)');
+        gCtx.fillStyle = aura;
+        gCtx.beginPath();
+        gCtx.arc(cx, cy, r * 1.18, 0, Math.PI * 2);
+        gCtx.fill();
+      }
+
+      // === INSIDE GLASS DOME ===
+      gCtx.save();
+      gCtx.beginPath();
+      gCtx.arc(cx, cy, r, 0, Math.PI * 2);
+      gCtx.clip();
+
+      // Deep velvety winter twilight sky
+      const sky = gCtx.createLinearGradient(cx, cy - r, cx, cy + r * 0.65);
+      sky.addColorStop(0, '#180711');
+      sky.addColorStop(0.45, '#2d1124');
+      sky.addColorStop(0.78, '#4e2537');
+      sky.addColorStop(1, '#7a4b54');
+      gCtx.fillStyle = sky;
+      gCtx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+      // Soft warm moon & halo
+      const moonX = cx - r * 0.42;
+      const moonY = cy - r * 0.46;
+      const moonHalo = gCtx.createRadialGradient(moonX, moonY, r * 0.03, moonX, moonY, r * 0.34);
+      moonHalo.addColorStop(0, 'rgba(255, 244, 207, 0.55)');
+      moonHalo.addColorStop(0.45, 'rgba(243, 220, 152, 0.14)');
+      moonHalo.addColorStop(1, 'rgba(243, 220, 152, 0)');
+      gCtx.fillStyle = moonHalo;
+      gCtx.beginPath();
+      gCtx.arc(moonX, moonY, r * 0.34, 0, Math.PI * 2);
+      gCtx.fill();
+
+      gCtx.fillStyle = '#fff4cf';
+      gCtx.beginPath();
+      gCtx.arc(moonX, moonY, r * 0.1, 0, Math.PI * 2);
+      gCtx.fill();
+
+      // Twinkling golden stars
+      gStars.forEach((st) => {
+        const sx = cx + Math.cos(st.angle) * st.dist * r;
+        const sy = cy - r * 0.18 + Math.sin(st.angle) * st.dist * r * 0.72;
+        if (sy > cy + r * 0.25) return;
+        const tw = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(gState.time * st.speed + st.phase));
+        gCtx.fillStyle = `rgba(255, 244, 207, ${tw * 0.85})`;
+        gCtx.beginPath();
+        gCtx.arc(sx, sy, st.r * s, 0, Math.PI * 2);
+        gCtx.fill();
+      });
+
+      // Back snow flakes (behind trees & snowmen for depth)
+      gFlakes.forEach((f) => {
+        if (f.layer !== 0) return;
+        const fx = cx + f.x * r;
+        const fy = cy + f.y * r;
+        gCtx.fillStyle = `rgba(255, 253, 249, ${f.alpha})`;
+        gCtx.beginPath();
+        gCtx.arc(fx, fy, f.r * s, 0, Math.PI * 2);
+        gCtx.fill();
+      });
+
+      // Distant snowy hills
+      gCtx.fillStyle = '#d8dee9';
+      gCtx.beginPath();
+      gCtx.moveTo(cx - r * 1.1, cy + r * 0.45);
+      gCtx.quadraticCurveTo(cx - r * 0.35, cy + r * 0.16, cx + r * 0.22, cy + r * 0.36);
+      gCtx.quadraticCurveTo(cx + r * 0.72, cy + r * 0.18, cx + r * 1.1, cy + r * 0.44);
+      gCtx.lineTo(cx + r * 1.1, cy + r * 1.1);
+      gCtx.lineTo(cx - r * 1.1, cy + r * 1.1);
+      gCtx.closePath();
+      gCtx.fill();
+
+      // Pine trees flanking the couple
+      drawPineTree(cx - r * 0.68, cy + r * 0.42, 62 * s, 38 * s, '#234036');
+      drawPineTree(cx - r * 0.47, cy + r * 0.37, 46 * s, 30 * s, '#2c4f41');
+      drawPineTree(cx + r * 0.66, cy + r * 0.42, 60 * s, 36 * s, '#234036');
+      drawPineTree(cx + r * 0.47, cy + r * 0.36, 42 * s, 26 * s, '#2c4f41');
+
+      // Foreground soft ivory snow floor
+      const floorGrad = gCtx.createLinearGradient(cx, cy + r * 0.36, cx, cy + r);
+      floorGrad.addColorStop(0, '#fffdf9');
+      floorGrad.addColorStop(0.55, '#eef1f6');
+      floorGrad.addColorStop(1, '#cfd6e3');
+      gCtx.fillStyle = floorGrad;
+      gCtx.beginPath();
+      gCtx.moveTo(cx - r * 1.1, cy + r * 0.48);
+      gCtx.quadraticCurveTo(cx, cy + r * 0.31, cx + r * 1.1, cy + r * 0.48);
+      gCtx.lineTo(cx + r * 1.1, cy + r * 1.1);
+      gCtx.lineTo(cx - r * 1.1, cy + r * 1.1);
+      gCtx.closePath();
+      gCtx.fill();
+
+      // Two waving snowmen (Him on left, Her on right)
+      drawSnowmanHim(cx - 32 * s, cy + r * 0.56, s * 1.04, gState.time, gState.energy);
+      drawSnowmanHer(cx + 32 * s, cy + r * 0.57, s * 1.0, gState.time, gState.energy);
+
+      // Floating warm golden mini-hearts rising gently between them when hovered
+      if (gState.energy > 0.08) {
+        gSparkles.forEach((sp) => {
+          const prog = (sp.progress + gState.time * sp.speed) % 1;
+          const hx = cx + sp.offsetX * r + Math.sin(prog * Math.PI * 2) * 8 * s;
+          const hy = cy + r * 0.22 - prog * r * 0.56;
+          const alpha = Math.sin(prog * Math.PI) * gState.energy * 0.9;
+          drawHeart(hx, hy, sp.size * s, alpha);
+        });
+      }
+
+      // Mid & foreground snowflakes inside the dome
+      gFlakes.forEach((f) => {
+        if (f.layer === 0) return;
+        const fx = cx + f.x * r;
+        const fy = cy + f.y * r;
+        gCtx.fillStyle = `rgba(255, 253, 249, ${f.alpha})`;
+        gCtx.beginPath();
+        gCtx.arc(fx, fy, f.r * s, 0, Math.PI * 2);
+        gCtx.fill();
+      });
+
+      // Subtle inner glass edge shading for spherical depth
+      const innerRim = gCtx.createRadialGradient(cx, cy, r * 0.72, cx, cy, r);
+      innerRim.addColorStop(0, 'rgba(255,255,255,0)');
+      innerRim.addColorStop(0.84, 'rgba(28, 8, 18, 0.14)');
+      innerRim.addColorStop(1, 'rgba(255, 244, 207, 0.34)');
+      gCtx.fillStyle = innerRim;
+      gCtx.beginPath();
+      gCtx.arc(cx, cy, r, 0, Math.PI * 2);
+      gCtx.fill();
+
+      // Blown-glass specular reflection arc (top left)
+      gCtx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+      gCtx.lineWidth = 7 * s;
+      gCtx.lineCap = 'round';
+      gCtx.beginPath();
+      gCtx.arc(cx, cy, r * 0.87, Math.PI * 1.12, Math.PI * 1.44);
+      gCtx.stroke();
+
+      gCtx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+      gCtx.lineWidth = 3 * s;
+      gCtx.beginPath();
+      gCtx.arc(cx, cy, r * 0.87, Math.PI * 1.5, Math.PI * 1.55);
+      gCtx.stroke();
+
+      // Subtle warm bounce reflection bottom right
+      gCtx.strokeStyle = 'rgba(243, 220, 152, 0.28)';
+      gCtx.lineWidth = 3 * s;
+      gCtx.beginPath();
+      gCtx.arc(cx, cy, r * 0.89, Math.PI * 0.12, Math.PI * 0.3);
+      gCtx.stroke();
+
+      gCtx.restore();
+
+      // Crisp outer glass outline
+      gCtx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
+      gCtx.lineWidth = 1.8;
+      gCtx.beginPath();
+      gCtx.arc(cx, cy, r, 0, Math.PI * 2);
+      gCtx.stroke();
+
+      // === SCULPTED PEDESTAL BASE ===
+      const neckY = cy + r * 0.78;
+      const baseTopW = r * 1.18;
+      const baseBotW = r * 1.44;
+      const baseH = r * 0.38;
+
+      // Brass-gold collar rim right beneath the glass
+      const collarGrad = gCtx.createLinearGradient(cx - baseTopW / 2, neckY, cx + baseTopW / 2, neckY);
+      collarGrad.addColorStop(0, '#9c731d');
+      collarGrad.addColorStop(0.28, '#f3dc98');
+      collarGrad.addColorStop(0.55, '#c99b2e');
+      collarGrad.addColorStop(0.82, '#f6e6b4');
+      collarGrad.addColorStop(1, '#8c6514');
+      gCtx.fillStyle = collarGrad;
+      gCtx.beginPath();
+      gCtx.roundRect(cx - baseTopW / 2, neckY, baseTopW, 12 * s, 5 * s);
+      gCtx.fill();
+
+      // Stepped deep crimson-mahogany pedestal body
+      const woodGrad = gCtx.createLinearGradient(cx - baseBotW / 2, neckY, cx + baseBotW / 2, neckY);
+      woodGrad.addColorStop(0, '#2a070f');
+      woodGrad.addColorStop(0.32, '#621524');
+      woodGrad.addColorStop(0.55, '#470d19');
+      woodGrad.addColorStop(0.82, '#731a2c');
+      woodGrad.addColorStop(1, '#26050c');
+      gCtx.fillStyle = woodGrad;
+      gCtx.beginPath();
+      gCtx.moveTo(cx - baseTopW / 2 + 3 * s, neckY + 10 * s);
+      gCtx.lineTo(cx + baseTopW / 2 - 3 * s, neckY + 10 * s);
+      gCtx.quadraticCurveTo(cx + baseBotW / 2, neckY + baseH * 0.65, cx + baseBotW / 2, neckY + baseH);
+      gCtx.lineTo(cx - baseBotW / 2, neckY + baseH);
+      gCtx.quadraticCurveTo(cx - baseBotW / 2, neckY + baseH * 0.65, cx - baseTopW / 2 + 3 * s, neckY + 10 * s);
+      gCtx.closePath();
+      gCtx.fill();
+
+      // Subtle bottom brass trim
+      gCtx.fillStyle = collarGrad;
+      gCtx.beginPath();
+      gCtx.roundRect(cx - baseBotW / 2 - 2 * s, neckY + baseH - 4 * s, baseBotW + 4 * s, 6.5 * s, 3.5 * s);
+      gCtx.fill();
+
+      // Engraved golden plaque centered on base
+      const plaqueW = r * 0.86;
+      const plaqueH = 20 * s;
+      const plaqueY = neckY + 18 * s;
+      const plaqueGrad = gCtx.createLinearGradient(cx - plaqueW / 2, plaqueY, cx + plaqueW / 2, plaqueY);
+      plaqueGrad.addColorStop(0, '#c29427');
+      plaqueGrad.addColorStop(0.45, '#f6e4a8');
+      plaqueGrad.addColorStop(1, '#b6891f');
+      gCtx.fillStyle = plaqueGrad;
+      gCtx.beginPath();
+      gCtx.roundRect(cx - plaqueW / 2, plaqueY, plaqueW, plaqueH, 4 * s);
+      gCtx.fill();
+      gCtx.strokeStyle = 'rgba(70, 38, 12, 0.35)';
+      gCtx.lineWidth = 1;
+      gCtx.stroke();
+
+      gCtx.fillStyle = '#3b0a14';
+      gCtx.font = `italic 600 ${Math.round(11.5 * s)}px "Cormorant Garamond", Georgia, serif`;
+      gCtx.textAlign = 'center';
+      gCtx.textBaseline = 'middle';
+      gCtx.fillText('Feliz Navidad', cx, plaqueY + plaqueH / 2 + 0.5);
+    }
+
+    function stepSnowFlakes() {
+      const boost = 1 + gState.energy * 0.55;
+      const windX = gState.hover ? gState.vx * 0.24 : 0;
+      const windY = gState.hover ? gState.vy * 0.14 : 0;
+
+      gFlakes.forEach((f) => {
+        // Gentle slow swirl around globe center when hovered/shaken
+        if (gState.energy > 0.05) {
+          const swirl = gState.energy * 0.0032 * (0.65 + f.layer * 0.3);
+          f.sx += (-f.y * swirl + windX * (0.45 + f.layer * 0.25)) * 0.14;
+          f.sy += (f.x * swirl * 0.5 + windY * (0.3 + f.layer * 0.2)) * 0.14;
+        }
+        f.sx *= 0.96;
+        f.sy *= 0.96;
+
+        f.x += f.drift + Math.sin(gState.time * f.swayFreq + f.swayPhase) * 0.0012 * boost + f.sx;
+        f.y += f.vy * boost + f.sy;
+
+        // Keep snowflakes cycling smoothly inside the dome
+        if (f.y > 0.62) {
+          f.y = -0.96 - Math.random() * 0.1;
+          f.x = (Math.random() * 2 - 1) * 0.85;
+          f.sx = 0;
+          f.sy = 0;
+        } else if (f.y < -1.08) {
+          f.y = -0.92;
+        }
+        if (f.x > 1.05) f.x = -1.02;
+        if (f.x < -1.05) f.x = 1.02;
+      });
+      gState.vx *= 0.88;
+      gState.vy *= 0.88;
+    }
+
+    let lastFrameMs = performance.now();
+    function tickSnowGlobe(now) {
+      const dt = Math.min(0.05, (now - lastFrameMs) / 1000 || 0.016);
+      lastFrameMs = now;
+      gState.time += prefersReduced ? dt * 0.25 : dt * 0.55;
+
+      const targetEnergy = gState.hover || gState.shake > 0.05 ? 1 : 0;
+      gState.energy += (targetEnergy - gState.energy) * (gState.hover ? 0.06 : 0.022);
+      gState.shake = Math.max(0, gState.shake - dt * 0.55);
+
+      stepSnowFlakes();
+      drawSnowGlobe();
+      window.requestAnimationFrame(tickSnowGlobe);
+    }
+
+    window.requestAnimationFrame(tickSnowGlobe);
+  }
+
+  /* -------------------------------------------------------------------
+   * 11. CINCO PLANES SENCILLOS PARA PASAR JUNTOS
    * ------------------------------------------------------------------- */
   const NEXT_YEAR = new Date().getFullYear() + 1;
-  const GOALS_STORAGE_KEY = 'navidad_contigo_roadmap_v2';
-  const SEASON_META = [
-    { id: 'inicio', title: 'I · Comienzos', months: 'Enero – Marzo' },
-    { id: 'crecer', title: 'II · Crecer juntos', months: 'Abril – Junio' },
-    { id: 'aventuras', title: 'III · Aventuras', months: 'Julio – Septiembre' },
-    { id: 'cierre', title: 'IV · Lo que construimos', months: 'Octubre – Diciembre' },
-  ];
-  const INITIAL_GOALS = [
+  const PLANS_TOGETHER = [
     {
-      id: 'r1',
-      season: 'inicio',
-      title: 'Descubrir un lugar nuevo cada mes',
-      desc: 'Una cafetería escondida, una librería o una esquina tranquila que todavía no conozcamos y que se vuelva nuestra.',
+      num: '01',
+      title: 'Una tarde entera sin mirar el reloj',
+      line: 'Solo tú, yo, algo rico para tomar y una conversación que no tenga prisa por terminar.',
     },
     {
-      id: 'r2',
-      season: 'inicio',
-      title: 'Armar la banda sonora de los dos',
-      desc: 'Ir sumando en una lista cada canción que nos recuerde al otro para escucharla cuando queramos sonreír.',
+      num: '02',
+      title: 'Ir a un lugar nuevo juntos',
+      line: 'Aunque sea cerca, para estrenar fotos, risas y un recuerdo que sea solo nuestro.',
     },
     {
-      id: 'r3',
-      season: 'crecer',
-      title: 'Aprender algo completamente nuevo contigo',
-      desc: 'Desde un plato difícil hasta bailar sin vergüenza en la sala: que sea nuestro pequeño proyecto compartido.',
+      num: '03',
+      title: 'Compartir nuestra música',
+      line: 'Escuchar juntos las canciones que nos gustan y elegir una que siempre nos recuerde al otro.',
     },
     {
-      id: 'r4',
-      season: 'crecer',
-      title: 'Regalarnos un domingo entero sin pantallas',
-      desc: 'Cero prisas, cero pendientes y cero reloj: solo conversación honesta, risas largas y calma juntos.',
+      num: '04',
+      title: 'Improvisar una comida juntos',
+      line: 'Cocinar algo sencillo entre bromas y terminar brindando por todo lo bonito que viene.',
     },
     {
-      id: 'r5',
-      season: 'crecer',
-      title: 'Celebrar cada triunfo tuyo en grande',
-      desc: 'Acompañarte en tus días difíciles y festejar cada meta personal que cumplas como si fuera fiesta nuestra.',
-    },
-    {
-      id: 'r6',
-      season: 'aventuras',
-      title: 'Escaparnos un fin de semana sin plan rígido',
-      desc: 'Elegir un destino cercano, llevar solo lo esencial y dejarnos sorprender por lo que aparezca en el camino.',
-    },
-    {
-      id: 'r7',
-      season: 'aventuras',
-      title: 'Ver un amanecer o atardecer inolvidable',
-      desc: 'No por la foto perfecta, sino por quedarnos en silencio sabiendo que no querríamos estar con nadie más.',
-    },
-    {
-      id: 'r8',
-      season: 'cierre',
-      title: 'Escribirnos una carta para abrir en diciembre',
-      desc: 'Guardar hoy en papel lo que sentimos y descubrir al final del año cuánto más bonito creció lo nuestro.',
-    },
-    {
-      id: 'r9',
-      season: 'cierre',
-      title: 'Volver a leer esta página la próxima Navidad',
-      desc: 'Sentarnos juntos con las luces encendidas y contar cuántas de estas promesas ya se convirtieron en recuerdos.',
+      num: '05',
+      title: 'Celebrar la próxima Navidad lado a lado',
+      line: 'Volver a abrir este regalo el próximo diciembre y sonreír por lo que vivimos este año.',
     },
   ];
 
   const goalsYearLabel = document.getElementById('goals-year-label');
-  const goalsLedgerEl = document.getElementById('goals-ledger');
-  const goalsCounterEl = document.getElementById('goals-counter');
-  const goalsProgressFillEl = document.getElementById('goals-progress-fill');
-  const btnGoalsToggleAll = document.getElementById('btn-goals-toggle-done');
-  const goalSeasonTabs = document.querySelectorAll('#goals-season-tabs .roadmap-tab');
-  const goalFormEl = document.getElementById('goal-form');
-  const goalInputEl = document.getElementById('goal-input');
-  const goalFeedbackEl = document.getElementById('goal-feedback');
-
-  let activeSeasonFilter = 'all';
-
+  const plansListEl = document.getElementById('plans-list');
   if (goalsYearLabel) goalsYearLabel.textContent = String(NEXT_YEAR);
 
-  function loadGoalsState() {
-    const fallback = { checkedIds: [], customGoals: [] };
-    try {
-      const raw = window.localStorage.getItem(GOALS_STORAGE_KEY);
-      if (!raw) return fallback;
-      const parsed = JSON.parse(raw);
-      return {
-        checkedIds: Array.isArray(parsed.checkedIds) ? parsed.checkedIds.filter((id) => typeof id === 'string') : [],
-        customGoals: Array.isArray(parsed.customGoals)
-          ? parsed.customGoals
-              .filter((g) => g && typeof g.id === 'string' && typeof g.title === 'string')
-              .slice(0, 12)
-          : [],
+  function renderPlans() {
+    if (!plansListEl) return;
+    plansListEl.innerHTML = '';
+    PLANS_TOGETHER.forEach((plan, idx) => {
+      const li = document.createElement('li');
+      li.className = 'plan-moment';
+      li.setAttribute('tabindex', '0');
+
+      const num = document.createElement('span');
+      num.className = 'plan-roman';
+      num.textContent = plan.num;
+
+      const title = document.createElement('h3');
+      title.className = 'plan-title';
+      title.textContent = plan.title;
+
+      const line = document.createElement('p');
+      line.className = 'plan-line';
+      line.textContent = plan.line;
+
+      li.appendChild(num);
+      li.appendChild(title);
+      li.appendChild(line);
+
+      const lightUp = () => {
+        plansListEl.querySelectorAll('.plan-moment').forEach((el) => el.classList.remove('is-lit'));
+        li.classList.add('is-lit');
+        sound.flower(Math.min(1, (idx + 1) / PLANS_TOGETHER.length));
       };
-    } catch {
-      return fallback;
-    }
-  }
-
-  let goalsState = loadGoalsState();
-
-  function saveGoalsState() {
-    try {
-      window.localStorage.setItem(GOALS_STORAGE_KEY, JSON.stringify(goalsState));
-    } catch {
-      // Sin acceso a localStorage
-    }
-  }
-
-  function getAllGoals() {
-    return [
-      ...INITIAL_GOALS.map((g) => ({ ...g, isCustom: false })),
-      ...goalsState.customGoals.map((g) => ({
-        ...g,
-        season: g.season || 'cierre',
-        desc: g.desc || `Una promesa que añadiste para vivir juntos en ${NEXT_YEAR}.`,
-        isCustom: true,
-      })),
-    ];
-  }
-
-  function createGoalRow(goal, numberLabel, isChecked, onToggle, onRemove) {
-    const row = document.createElement('article');
-    row.className = 'roadmap-row' + (isChecked ? ' is-sealed' : '');
-    row.setAttribute('role', 'listitem');
-
-    const num = document.createElement('span');
-    num.className = 'roadmap-num';
-    num.textContent = numberLabel;
-
-    const content = document.createElement('div');
-    content.className = 'roadmap-content';
-
-    const title = document.createElement('h4');
-    title.className = 'roadmap-item-title';
-    title.textContent = goal.title;
-    content.appendChild(title);
-
-    const desc = document.createElement('p');
-    desc.className = 'roadmap-item-desc';
-    desc.textContent = goal.desc;
-    content.appendChild(desc);
-
-    if (goal.isCustom) {
-      const note = document.createElement('p');
-      note.className = 'roadmap-item-note';
-      note.textContent = 'Promesa añadida por ti';
-      content.appendChild(note);
-    }
-
-    const controls = document.createElement('div');
-    controls.className = 'roadmap-controls';
-
-    const sealBtn = document.createElement('button');
-    sealBtn.type = 'button';
-    sealBtn.className = 'roadmap-seal-btn';
-    sealBtn.setAttribute('aria-pressed', String(isChecked));
-
-    const ring = document.createElement('span');
-    ring.className = 'roadmap-seal-ring';
-    ring.setAttribute('aria-hidden', 'true');
-    ring.textContent = isChecked ? '✓' : '✦';
-
-    const label = document.createElement('span');
-    label.textContent = isChecked ? 'Sellada' : 'Sellar';
-
-    sealBtn.appendChild(ring);
-    sealBtn.appendChild(label);
-    sealBtn.addEventListener('click', onToggle);
-    controls.appendChild(sealBtn);
-
-    if (goal.isCustom && onRemove) {
-      const removeBtn = document.createElement('button');
-      removeBtn.type = 'button';
-      removeBtn.className = 'roadmap-remove-btn';
-      removeBtn.setAttribute('aria-label', `Eliminar meta: ${goal.title}`);
-      removeBtn.textContent = '×';
-      removeBtn.addEventListener('click', onRemove);
-      controls.appendChild(removeBtn);
-    }
-
-    row.appendChild(num);
-    row.appendChild(content);
-    row.appendChild(controls);
-    return row;
-  }
-
-  function renderGoals() {
-    if (!goalsLedgerEl) return;
-    const allGoals = getAllGoals();
-    const checkedSet = new Set(goalsState.checkedIds);
-    const doneCount = allGoals.filter((g) => checkedSet.has(g.id)).length;
-    const total = allGoals.length;
-    const allDone = total > 0 && doneCount === total;
-
-    if (goalsCounterEl) {
-      goalsCounterEl.textContent = allDone
-        ? `¡Las ${total} promesas selladas para ${NEXT_YEAR}!`
-        : `${doneCount} de ${total} promesas selladas`;
-    }
-    if (goalsProgressFillEl) {
-      goalsProgressFillEl.style.width = total > 0 ? `${(doneCount / total) * 100}%` : '0%';
-    }
-    if (btnGoalsToggleAll) {
-      btnGoalsToggleAll.textContent = allDone ? 'Quitar sellos' : 'Sellar todas';
-    }
-
-    goalsLedgerEl.innerHTML = '';
-
-    const indexMap = new Map();
-    allGoals.forEach((g, idx) => indexMap.set(g.id, idx + 1));
-
-    const seasonsToRender =
-      activeSeasonFilter === 'all'
-        ? SEASON_META
-        : SEASON_META.filter((s) => s.id === activeSeasonFilter);
-
-    let renderedAny = false;
-
-    seasonsToRender.forEach((season) => {
-      const items = allGoals.filter((g) => g.season === season.id);
-      if (items.length === 0) return;
-      renderedAny = true;
-
-      const heading = document.createElement('div');
-      heading.className = 'roadmap-season-heading';
-      const st = document.createElement('h3');
-      st.className = 'roadmap-season-title';
-      st.textContent = season.title;
-      const sm = document.createElement('span');
-      sm.className = 'roadmap-season-months';
-      sm.textContent = season.months;
-      heading.appendChild(st);
-      heading.appendChild(sm);
-      goalsLedgerEl.appendChild(heading);
-
-      items.forEach((goal) => {
-        const globalNum = indexMap.get(goal.id) || 1;
-        const isChecked = checkedSet.has(goal.id);
-        const row = createGoalRow(
-          goal,
-          String(globalNum).padStart(2, '0'),
-          isChecked,
-          () => {
-            const wasAllDone = getAllGoals().every((g) => goalsState.checkedIds.includes(g.id));
-            if (goalsState.checkedIds.includes(goal.id)) {
-              goalsState.checkedIds = goalsState.checkedIds.filter((id) => id !== goal.id);
-            } else {
-              goalsState.checkedIds.push(goal.id);
-              sound.flower(Math.min(1, globalNum / total));
-            }
-            saveGoalsState();
-            renderGoals();
-            const nowAllDone = getAllGoals().every((g) => goalsState.checkedIds.includes(g.id));
-            if (!wasAllDone && nowAllDone && !prefersReduced) {
-              sound.chime([523.25, 659.25, 783.99, 1046.5], 0.08, 0.16);
-              launchFireworksShow(3);
-            }
-          },
-          () => {
-            goalsState.customGoals = goalsState.customGoals.filter((g) => g.id !== goal.id);
-            goalsState.checkedIds = goalsState.checkedIds.filter((id) => id !== goal.id);
-            saveGoalsState();
-            renderGoals();
-          }
-        );
-        goalsLedgerEl.appendChild(row);
+      li.addEventListener('click', lightUp);
+      li.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          lightUp();
+        }
       });
-    });
 
-    if (!renderedAny) {
-      const empty = document.createElement('p');
-      empty.className = 'roadmap-empty';
-      empty.textContent = 'Todavía no hay metas en esta estación. ¡Añade la primera abajo!';
-      goalsLedgerEl.appendChild(empty);
-    }
-  }
-
-  goalSeasonTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      activeSeasonFilter = tab.getAttribute('data-season') || 'all';
-      goalSeasonTabs.forEach((t) => {
-        const active = t === tab;
-        t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', String(active));
-      });
-      renderGoals();
-    });
-  });
-
-  if (btnGoalsToggleAll) {
-    btnGoalsToggleAll.addEventListener('click', () => {
-      const allGoals = getAllGoals();
-      const allDone = allGoals.length > 0 && allGoals.every((g) => goalsState.checkedIds.includes(g.id));
-      if (allDone) {
-        goalsState.checkedIds = [];
-      } else {
-        goalsState.checkedIds = allGoals.map((g) => g.id);
-        sound.chime([523.25, 659.25, 783.99, 1046.5], 0.07, 0.15);
-        if (!prefersReduced) launchFireworksShow(2);
-      }
-      saveGoalsState();
-      renderGoals();
-    });
-  }
-
-  if (goalFormEl && goalInputEl) {
-    goalFormEl.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const clean = goalInputEl.value.trim().slice(0, 120);
-      if (!clean) return;
-      if (goalsState.customGoals.length >= 12) {
-        if (goalFeedbackEl) goalFeedbackEl.textContent = 'Ya añadiste 12 promesas propias. Quita una si quieres escribir otra.';
-        return;
-      }
-      const targetSeason = activeSeasonFilter === 'all' ? 'cierre' : activeSeasonFilter;
-      const newId = `mc_${Date.now()}_${Math.random().toString(16).slice(2, 6)}`;
-      goalsState.customGoals.push({ id: newId, title: clean, season: targetSeason });
-      goalsState.checkedIds.push(newId);
-      saveGoalsState();
-      goalInputEl.value = '';
-      if (goalFeedbackEl) goalFeedbackEl.textContent = `¡Promesa añadida y sellada en nuestro mapa de ${NEXT_YEAR}!`;
-      sound.chime([587.33, 739.99, 880], 0.06, 0.14);
-      renderGoals();
+      plansListEl.appendChild(li);
     });
   }
 
   // Inicialización
+  updateBouquetMeaning(bouquetStyle);
   setBloomUI();
   renderActiveReason();
   renderReasonsGrid();
-  renderGoals();
+  renderPlans();
   renderStepsRail();
   renderPreludeCard();
   renderLetterText();

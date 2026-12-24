@@ -449,167 +449,95 @@ h3 {
   position: absolute;
   inset: auto 0 0 0;
   height: 6rem;
-  background: linear-gradient(180deg, transparent, rgba(36, 3, 10, 0.62), var(--alabaster));
+  background: linear-gradient(180deg, transparent, rgba(36, 3, 10, 0.58), var(--alabaster));
 }
 
 /* =====================================================
- * CHAPTER 01: SANTA & SNOWMAN
+ * NOTA INICIAL (MINI CARTA)
  * ===================================================== */
-.winter-scene {
-  position: relative;
-  overflow: hidden;
+.intro-note-section {
   background-color: var(--alabaster);
   color: var(--ink);
-  padding: 4.5rem 0;
+  padding: 4rem 0 4.5rem;
 }
 
-.winter-hills {
-  pointer-events: none;
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 11rem;
-  opacity: 0.85;
-  transition: transform 260ms ease-out;
-}
-
-.winter-hills svg {
-  width: 100%;
-  height: 100%;
-}
-
-.winter-flakes {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  opacity: 0.45;
-  transition: transform 260ms ease-out;
-}
-
-.winter-flake-icon {
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  color: #c89b2c;
-  animation: float-slow 4.5s ease-in-out infinite;
-}
-
-.characters-grid {
+.intro-note-card {
   position: relative;
-  z-index: 10;
-  margin-top: 3rem;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 3rem;
-  align-items: end;
+  margin: 0 auto;
+  max-width: 40rem;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: var(--ivory);
+  padding: 2.35rem 1.65rem;
+  text-align: center;
+  box-shadow: 0 12px 34px rgba(59, 10, 20, 0.06);
 }
 
-.character-card {
+.intro-note-kicker {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+
+.intro-note-salutation {
+  margin-top: 0.9rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.38rem, 3.2vw, 1.85rem);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ruby);
+}
+
+.intro-note-body {
+  margin: 1.35rem auto 0;
+  max-width: 34rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  transition: transform 260ms ease-out;
+  gap: 1.05rem;
 }
 
-.character-btn {
-  position: relative;
-  display: flex;
-  width: 224px;
-  height: 240px;
-  align-items: flex-end;
-  justify-content: center;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-  transition: transform 160ms ease;
-}
-
-.character-btn:active {
-  transform: scale(0.95);
-}
-
-.character-shadow {
-  position: absolute;
-  bottom: 0.5rem;
-  width: 11rem;
-  height: 1.25rem;
-  border-radius: 50%;
-  background: rgba(59, 10, 20, 0.13);
-  filter: blur(5px);
-}
-
-.character-svg {
-  position: relative;
-  z-index: 10;
-  width: 210px;
-  height: 240px;
-  animation: gentle-bob 4.4s ease-in-out infinite;
-  transition: transform 200ms ease;
-}
-
-.character-btn:hover .character-svg {
-  transform: scale(1.03);
-}
-
-.character-svg.is-cheering {
-  animation: happy-bounce 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.character-svg--snowman {
-  animation-delay: 0.6s;
-}
-
-.santa-arm-wave {
-  transform-origin: 68px 136px;
-  animation: santa-wave 2.6s ease-in-out infinite;
-}
-
-.snowman-arm-wave {
-  transform-origin: 78px 138px;
-  animation: snowman-wave 3.1s ease-in-out infinite;
-}
-
-.scarf-flutter {
-  transform-origin: 128px 112px;
-  animation: scarf-flutter 3s ease-in-out infinite;
-}
-
-.character-name {
-  margin-top: 1.25rem;
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 500;
+.intro-note-text {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.18rem, 2.5vw, 1.36rem);
+  font-style: italic;
+  line-height: 1.6;
   color: var(--ink);
 }
 
-.character-note {
-  margin-top: 0.5rem;
-  max-width: 19rem;
-  font-size: 0.875rem;
-  line-height: 1.6;
+.intro-note-signoff {
+  margin-top: 1.6rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(212, 175, 55, 0.28);
+}
+
+.intro-note-closing {
+  font-family: var(--font-editorial);
+  font-size: 1.12rem;
+  font-style: italic;
   color: var(--ink-muted);
 }
 
-.character-count {
-  margin-top: 0.4rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+.intro-note-sign {
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 600;
   color: var(--ruby);
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
 }
 
-.winter-fade-bottom {
-  pointer-events: none;
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 5rem;
-  background: linear-gradient(180deg, transparent, #2b040c);
+@media (min-width: 640px) {
+  .intro-note-section {
+    padding: 5.25rem 0 5.75rem;
+  }
+
+  .intro-note-card {
+    padding: 3.1rem 3.5rem;
+  }
 }
 
 /* =====================================================
- * CHAPTER 02: 2D FLOWER BOUQUET
+ * CAPÍTULO 01: 2D FLOWER BOUQUET + SIGNIFICADOS
  * ===================================================== */
 .flowers-section {
   position: relative;
@@ -617,47 +545,76 @@ h3 {
   padding: 4.5rem 0;
 }
 
-.flowers-grid {
-  margin-top: 2.5rem;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-  align-items: stretch;
-}
-
-.floral-photo-card {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgba(212, 175, 55, 0.25);
-  background: #3b0612;
-  transition: transform 260ms ease-out;
-}
-
-.floral-photo-img {
-  width: 100%;
-  height: 240px;
-  object-fit: cover;
-}
-
-.floral-photo-caption {
-  position: absolute;
-  inset: auto 0 0 0;
-  background: linear-gradient(0deg, rgba(36, 3, 10, 0.92), rgba(36, 3, 10, 0.45) 60%, transparent);
-  padding: 1.25rem;
-}
-
-.floral-photo-caption p {
-  font-family: var(--font-editorial);
-  font-size: 1.15rem;
-  font-style: italic;
-  color: var(--ivory);
-}
-
 .bouquet-panel {
   display: flex;
   flex-direction: column;
   border: 1px solid rgba(212, 175, 55, 0.3);
   background: rgba(29, 3, 8, 0.86);
+}
+
+.bouquet-panel--centered {
+  margin: 2.5rem auto 0;
+  max-width: 52rem;
+}
+
+.bouquet-meaning-bar {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 5.25rem;
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+  background: rgba(20, 2, 6, 0.55);
+  padding: 1rem 1.25rem;
+  text-align: center;
+}
+
+.bouquet-meaning-placeholder,
+.bouquet-meaning-content {
+  grid-area: 1 / 1;
+  transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bouquet-meaning-placeholder {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: rgba(243, 220, 152, 0.68);
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bouquet-meaning-content {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+
+.bouquet-meaning-bar.is-visible .bouquet-meaning-placeholder {
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+}
+
+.bouquet-meaning-bar.is-visible .bouquet-meaning-content {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.bouquet-meaning-title {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--champagne);
+}
+
+.bouquet-meaning-text {
+  margin: 0.3rem auto 0;
+  max-width: 38rem;
+  font-family: var(--font-editorial);
+  font-size: 1.1rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: rgba(255, 253, 249, 0.92);
 }
 
 .bouquet-toolbar {
@@ -1851,26 +1808,6 @@ h3 {
   100% { transform: translateX(112vw) translateY(-6px) rotate(-1deg); opacity: 0; }
 }
 
-@keyframes gentle-bob {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-6px) rotate(1.2deg); }
-}
-
-@keyframes santa-wave {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-16deg); }
-}
-
-@keyframes snowman-wave {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(14deg); }
-}
-
-@keyframes scarf-flutter {
-  0%, 100% { transform: skewX(0deg) rotate(0deg); }
-  50% { transform: skewX(-6deg) rotate(4deg); }
-}
-
 @keyframes happy-bounce {
   0%, 100% { transform: translateY(0) scale(1); }
   30% { transform: translateY(-18px) scale(1.04); }
@@ -1998,7 +1935,6 @@ h3 {
     font-size: 0.85rem;
   }
 
-  .winter-scene,
   .flowers-section,
   .preludes-section,
   .gift-section {
@@ -2009,24 +1945,8 @@ h3 {
     font-size: 1.3rem;
   }
 
-  .characters-grid {
-    margin-top: 4rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4rem;
-  }
-
-  .character-btn {
-    width: 256px;
-    height: 288px;
-  }
-
-  .character-svg {
-    width: 224px;
-    height: 272px;
-  }
-
-  .floral-photo-img {
-    height: 290px;
+  .bouquet-meaning-bar {
+    padding: 1.15rem 2rem;
   }
 
   .bouquet-toolbar {
@@ -2149,30 +2069,10 @@ h3 {
   }
 }
 
-@media (min-width: 1024px) {
-  .flowers-grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 2rem;
-  }
-
-  .floral-photo-card {
-    grid-column: span 4 / span 4;
-  }
-
-  .floral-photo-img {
-    height: 100%;
-  }
-
-  .bouquet-panel {
-    grid-column: span 8 / span 8;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hero-sleigh,
   .gold-foil-text,
   .snowglobe.is-shaking,
-  .character-svg,
   .hero-star {
     animation: none !important;
   }
@@ -2189,12 +2089,97 @@ h3 {
 }
 
 /* =====================================================
- * CAPÍTULO 03: 20 RAZONES PARA AMARTE
+ * CAPÍTULO 02: 20 RAZONES (RASPADITO DORADO)
  * ===================================================== */
 .reasons-section {
   background-color: var(--alabaster);
   color: var(--ink);
   padding: 4.5rem 0;
+}
+
+/* Bola de nieve navideña interactiva */
+.snow-globe-showcase {
+  margin: 2.25rem auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.snow-globe-stage {
+  position: relative;
+  width: min(100%, 380px);
+  aspect-ratio: 1 / 1.06;
+  cursor: pointer;
+  touch-action: manipulation;
+  border-radius: 999px 999px 28px 28px;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.snow-globe-stage:hover {
+  transform: translateY(-2px);
+}
+
+.snow-globe-stage:focus-visible {
+  outline: 2px solid var(--gold-deep);
+  outline-offset: 6px;
+}
+
+.snow-globe-stage.is-shaking {
+  animation: globe-shake 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes globe-shake {
+  0% { transform: rotate(0deg) translateX(0); }
+  20% { transform: rotate(-2.8deg) translateX(-5px); }
+  42% { transform: rotate(2.4deg) translateX(4px); }
+  64% { transform: rotate(-1.4deg) translateX(-2px); }
+  82% { transform: rotate(0.8deg) translateX(1px); }
+  100% { transform: rotate(0deg) translateX(0); }
+}
+
+.snow-globe-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.snow-globe-phrase-wrap {
+  min-height: 2.8rem;
+  margin-top: 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 28rem;
+  padding: 0 0.75rem;
+}
+
+.snow-globe-phrase {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.2rem, 2.8vw, 1.46rem);
+  font-style: italic;
+  line-height: 1.42;
+  color: var(--ruby);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 420ms ease, transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.snow-globe-phrase.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.snow-globe-caption {
+  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+  transition: color 200ms ease, opacity 260ms ease;
+}
+
+.snow-globe-showcase:hover .snow-globe-caption {
+  color: var(--gold-text);
 }
 
 .reasons-toolbar {
@@ -2212,7 +2197,7 @@ h3 {
 .reasons-counter {
   font-size: 0.78rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   color: var(--ruby);
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
@@ -2222,47 +2207,216 @@ h3 {
   margin-top: 1.75rem;
 }
 
-.reason-spotlight {
+.scratch-ticket {
   position: relative;
-  border: 1px solid rgba(212, 175, 55, 0.55);
+  min-height: 230px;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.72);
   background: var(--ivory);
-  padding: 2.25rem 1.5rem 2rem;
-  text-align: center;
-  box-shadow: 0 18px 46px rgba(59, 10, 20, 0.08);
-  animation: gadget-enter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 18px 46px rgba(59, 10, 20, 0.1);
 }
 
-.reason-spotlight-num {
+.scratch-underlay {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 230px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.25rem 1.5rem;
+  text-align: center;
+  user-select: none;
+}
+
+.scratch-ticket.is-revealed .scratch-underlay {
+  user-select: text;
+}
+
+.scratch-num {
   font-family: var(--font-display);
-  font-size: 2.25rem;
+  font-size: 2rem;
   line-height: 1;
   color: var(--gold);
   font-variant-numeric: tabular-nums;
 }
 
-.reason-spotlight-text {
-  margin: 1rem auto 0;
+.scratch-reason-text {
+  margin: 0.9rem auto 0;
   max-width: 34rem;
   font-family: var(--font-editorial);
-  font-size: clamp(1.3rem, 3.8vw, 1.75rem);
+  font-size: clamp(1.25rem, 3.4vw, 1.68rem);
   font-style: italic;
   line-height: 1.48;
   color: var(--ink);
 }
 
-.reason-progress-track {
-  margin: 1.75rem auto 0;
-  height: 4px;
-  max-width: 18rem;
-  background: #ece0cc;
-  overflow: hidden;
+.scratch-revealed-tag {
+  margin-top: 1.15rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-text);
 }
 
-.reason-progress-fill {
+.scratch-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
   height: 100%;
-  width: 5%;
-  background: linear-gradient(90deg, var(--ruby), var(--gold));
-  transition: width 260ms ease;
+  cursor: crosshair;
+  touch-action: none;
+  transition: opacity 420ms ease;
+}
+
+.scratch-ticket.is-revealed .scratch-canvas {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scratch-ticket {
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 260ms ease;
+}
+
+.scratch-ticket.is-advancing {
+  opacity: 0;
+  transform: translateY(14px) scale(0.985);
+}
+
+.scratched-archive {
+  margin-top: 2.75rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--border-warm);
+}
+
+.scratched-archive-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.scratched-archive-title {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+
+.scratched-archive-head .link-underline {
+  margin-top: 0;
+}
+
+.scratched-archive-list {
+  margin-top: 1.15rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+.scratched-archive-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  border: 1px solid #dfd0b8;
+  background: var(--ivory);
+  padding: 1.1rem 1.25rem;
+  text-align: left;
+  animation: gadget-enter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scratched-archive-card.is-latest {
+  border-color: rgba(212, 175, 55, 0.85);
+  box-shadow: 0 10px 26px rgba(182, 137, 31, 0.12);
+}
+
+.scratched-archive-num {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ruby);
+  font-variant-numeric: tabular-nums;
+}
+
+.scratched-archive-text {
+  font-family: var(--font-editorial);
+  font-size: 1.14rem;
+  font-style: italic;
+  line-height: 1.48;
+  color: var(--ink);
+}
+
+@media (min-width: 640px) {
+  .scratched-archive-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.scratch-status-row {
+  margin-top: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.scratch-percent {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.scratch-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.scratch-quick-actions .link-underline {
+  margin-top: 0;
+}
+
+.reasons-number-rail {
+  margin-top: 1.35rem;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.reason-dot-btn {
+  min-height: 40px;
+  border: 1px solid #dfd0b8;
+  background: var(--ivory);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.reason-dot-btn:hover {
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+.reason-dot-btn.is-revealed {
+  border-color: rgba(212, 175, 55, 0.72);
+  background: #f6ead0;
+  color: var(--ink);
+}
+
+.reason-dot-btn.is-current {
+  border-color: var(--ruby);
+  background: var(--ruby);
+  color: var(--ivory);
 }
 
 .reasons-controls {
@@ -2314,6 +2468,21 @@ h3 {
   font-size: 1.12rem;
   line-height: 1.45;
   color: var(--ink);
+}
+
+.reason-mini-card.is-locked {
+  border-style: dashed;
+  border-color: rgba(182, 137, 31, 0.65);
+  background: linear-gradient(135deg, #efe0bd, #e2c98d);
+  cursor: pointer;
+}
+
+.reason-mini-card.is-locked .reason-mini-text {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #5e3f08;
+  align-self: center;
 }
 
 /* =====================================================
@@ -2384,8 +2553,17 @@ h3 {
     padding: 7rem 0;
   }
 
-  .reason-spotlight {
-    padding: 3.25rem 3rem 2.5rem;
+  .scratch-ticket,
+  .scratch-underlay {
+    min-height: 250px;
+  }
+
+  .scratch-underlay {
+    padding: 3rem 3rem;
+  }
+
+  .reasons-number-rail {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
   }
 
   .reasons-grid {
@@ -2398,408 +2576,104 @@ h3 {
 }
 
 /* =====================================================
- * CAPÍTULO 04: HOJA DE RUTA DE METAS (LEDGER EDITORIAL)
+ * CAPÍTULO 03: CINCO PLANES JUNTOS (MANIFIESTO ASIMÉTRICO)
  * ===================================================== */
-.roadmap-section {
+.wishes-manifesto {
   position: relative;
   z-index: 10;
   padding: 5rem 0;
 }
 
-.roadmap-nav-wrap {
-  margin-top: 2.75rem;
-}
-
-.roadmap-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.4rem 1.25rem;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
-  padding-bottom: 0.75rem;
-}
-
-.roadmap-tab {
-  position: relative;
-  border: 0;
-  background: transparent;
-  padding: 0.45rem 0.15rem;
-  min-height: 40px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  color: rgba(248, 242, 231, 0.65);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color 160ms ease;
-}
-
-.roadmap-tab::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -0.78rem;
-  height: 2px;
-  background: var(--champagne);
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.roadmap-tab:hover {
-  color: var(--ivory);
-}
-
-.roadmap-tab.is-active {
-  color: var(--champagne);
-}
-
-.roadmap-tab.is-active::after {
-  transform: scaleX(1);
-}
-
-.roadmap-meta-row {
-  margin-top: 1.15rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.roadmap-counter {
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: rgba(243, 220, 152, 0.92);
-  font-variant-numeric: tabular-nums;
-}
-
-.roadmap-action-link {
-  border: 0;
-  border-bottom: 1px solid rgba(243, 220, 152, 0.45);
-  background: transparent;
-  padding: 0.2rem 0 0.12rem;
-  min-height: 36px;
-  font-size: 0.76rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  color: rgba(248, 242, 231, 0.85);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color 160ms ease, border-color 160ms ease;
-}
-
-.roadmap-action-link:hover {
-  color: var(--champagne);
-  border-color: var(--champagne);
-}
-
-.roadmap-thread {
-  margin-top: 0.65rem;
-  height: 2px;
-  width: 100%;
-  background: rgba(243, 220, 152, 0.14);
-  overflow: hidden;
-}
-
-.roadmap-thread-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, var(--gold-deep), var(--champagne));
-  transition: width 300ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.roadmap-ledger {
-  margin-top: 0.5rem;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
-}
-
-.roadmap-season-heading {
-  padding: 2rem 0 0.65rem;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.34);
-}
-
-.roadmap-season-title {
-  font-family: var(--font-editorial);
-  font-size: 1.3rem;
-  font-style: italic;
-  font-weight: 500;
-  color: var(--champagne);
-}
-
-.roadmap-season-months {
-  font-size: 0.74rem;
-  letter-spacing: 0.1em;
-  color: rgba(248, 242, 231, 0.62);
-  white-space: nowrap;
-}
-
-.roadmap-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.85rem 1rem;
-  align-items: start;
-  padding: 1.45rem 0.25rem;
-  border-top: 1px solid rgba(212, 175, 55, 0.16);
-  transition: background-color 180ms ease;
-}
-
-.roadmap-row:first-of-type {
-  border-top: 0;
-}
-
-.roadmap-row.is-sealed {
-  background: linear-gradient(90deg, rgba(212, 175, 55, 0.08), rgba(212, 175, 55, 0.02));
-}
-
-.roadmap-num {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 500;
-  line-height: 1.2;
-  color: rgba(212, 175, 55, 0.82);
-  font-variant-numeric: tabular-nums;
-  padding-top: 0.1rem;
-}
-
-.roadmap-row.is-sealed .roadmap-num {
-  color: var(--champagne);
-}
-
-.roadmap-content {
-  min-width: 0;
-}
-
-.roadmap-item-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.12rem, 2.2vw, 1.32rem);
-  font-weight: 500;
-  line-height: 1.28;
-  color: var(--ivory);
-}
-
-.roadmap-item-desc {
-  margin-top: 0.35rem;
-  max-width: 40rem;
-  font-family: var(--font-editorial);
-  font-size: 1.1rem;
-  line-height: 1.5;
-  color: rgba(248, 242, 231, 0.82);
-}
-
-.roadmap-item-note {
-  margin-top: 0.45rem;
-  font-size: 0.75rem;
-  color: rgba(243, 220, 152, 0.78);
-}
-
-.roadmap-controls {
-  grid-column: 2;
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  margin-top: 0.25rem;
-}
-
-.roadmap-seal-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 40px;
-  padding: 0.35rem 0.9rem 0.35rem 0.45rem;
-  border: 1px solid rgba(212, 175, 55, 0.38);
-  background: transparent;
-  color: rgba(248, 242, 231, 0.9);
-  font-size: 0.76rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, transform 140ms ease;
-}
-
-.roadmap-seal-btn:hover {
-  border-color: var(--champagne);
-  color: var(--champagne);
-}
-
-.roadmap-seal-btn:active {
-  transform: scale(0.97);
-}
-
-.roadmap-row.is-sealed .roadmap-seal-btn {
-  border-color: var(--champagne);
-  background: var(--gold);
-  color: #230309;
-  font-weight: 600;
-}
-
-.roadmap-seal-ring {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 1px solid currentColor;
-  font-size: 0.72rem;
-  line-height: 1;
-}
-
-.roadmap-remove-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border: 0;
-  background: transparent;
-  color: rgba(248, 242, 231, 0.52);
-  font-size: 1.15rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: color 160ms ease;
-}
-
-.roadmap-remove-btn:hover {
-  color: #ffb3c0;
-}
-
-.roadmap-empty {
-  padding: 2.5rem 0;
-  text-align: center;
-  font-family: var(--font-editorial);
-  font-size: 1.15rem;
-  font-style: italic;
-  color: rgba(248, 242, 231, 0.72);
-}
-
-.roadmap-add {
-  margin-top: 2.5rem;
-  padding-top: 0.5rem;
-}
-
-.roadmap-add-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.9rem;
-}
-
-.roadmap-add-num {
-  font-family: var(--font-display);
-  font-size: 1.65rem;
-  line-height: 1.05;
-  color: var(--gold);
-}
-
-.roadmap-add-title {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 500;
-  color: var(--ivory);
-}
-
-.roadmap-add-sub {
-  margin-top: 0.25rem;
-  font-size: 0.85rem;
-  line-height: 1.45;
-  color: rgba(248, 242, 231, 0.74);
-}
-
-.roadmap-add-row {
-  margin-top: 1.25rem;
+.plans-constellation {
+  list-style: none;
+  margin: 3.25rem 0 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 2.25rem;
 }
 
-.roadmap-underline-input {
-  flex: 1 1 auto;
-  width: 100%;
-  min-height: 44px;
-  border: 0;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.45);
-  background: transparent;
-  padding: 0.5rem 0.15rem;
-  color: var(--ivory);
-  font-size: 0.98rem;
-  transition: border-color 180ms ease;
-}
-
-.roadmap-underline-input::placeholder {
-  color: rgba(248, 242, 231, 0.46);
-}
-
-.roadmap-underline-input:focus {
-  outline: none;
-  border-bottom-color: var(--champagne);
-}
-
-.roadmap-underline-input:focus-visible {
-  outline: 2px solid var(--champagne);
-  outline-offset: 4px;
-}
-
-.roadmap-add-btn {
-  min-height: 44px;
-  padding: 0.5rem 1.35rem;
-  border: 1px solid var(--champagne);
-  background: transparent;
-  color: var(--champagne);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+.plan-moment {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: 34rem;
+  padding: 0.65rem 0.5rem 1.85rem;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
   cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 180ms ease, color 180ms ease;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease;
 }
 
-.roadmap-add-btn:hover {
-  background: var(--gold);
-  color: #230309;
-  border-color: var(--gold);
+.plan-moment:last-child {
+  border-bottom: 0;
+  padding-bottom: 0.5rem;
 }
 
-.roadmap-feedback {
-  margin-top: 0.65rem;
-  min-height: 1.2rem;
-  font-size: 0.82rem;
+.plan-moment:hover {
+  border-color: rgba(243, 220, 152, 0.55);
+}
+
+.plan-moment.is-lit .plan-roman {
+  color: var(--champagne);
+  transform: scale(1.06);
+}
+
+.plan-moment.is-lit .plan-title {
   color: var(--champagne);
 }
 
-@media (min-width: 640px) {
-  .roadmap-section {
+.plan-roman {
+  display: inline-block;
+  align-self: flex-start;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.5vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1;
+  color: rgba(212, 175, 55, 0.62);
+  font-variant-numeric: tabular-nums;
+  transform-origin: left center;
+  transition: color 200ms ease, transform 200ms ease;
+}
+
+.plan-title {
+  margin-top: 0.35rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.6vw, 1.65rem);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ivory);
+  transition: color 200ms ease;
+}
+
+.plan-line {
+  margin-top: 0.35rem;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.12rem, 2.2vw, 1.28rem);
+  font-style: italic;
+  line-height: 1.5;
+  color: rgba(248, 242, 231, 0.84);
+}
+
+@media (min-width: 768px) {
+  .wishes-manifesto {
     padding: 7rem 0;
   }
 
-  .roadmap-row {
-    grid-template-columns: 3.1rem minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1.25rem;
-    padding: 1.55rem 0.65rem;
+  .plans-constellation {
+    gap: 2.75rem;
   }
 
-  .roadmap-controls {
-    grid-column: auto;
-    margin-top: 0;
-    justify-content: flex-end;
+  .plan-moment:nth-child(even) {
+    margin-left: auto;
+    text-align: right;
   }
 
-  .roadmap-add-row {
-    flex-direction: row;
-    align-items: flex-end;
-    gap: 1.25rem;
-  }
-
-  .roadmap-add-btn {
-    flex-shrink: 0;
+  .plan-moment:nth-child(even) .plan-roman {
+    align-self: flex-end;
+    transform-origin: right center;
   }
 }
+
 
 
