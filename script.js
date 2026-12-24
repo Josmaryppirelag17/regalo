@@ -3967,11 +3967,13 @@
             'Una selección especial de canciones pensadas para ti en nuestra primera Navidad juntos.';
         }
       }
-      if (pPlaylistCover && pArtworkFallback && playlistMeta.image && playlistMeta.image.startsWith('https://')) {
-        pPlaylistCover.src = playlistMeta.image;
+      if (pPlaylistCover && pArtworkFallback) {
         pPlaylistCover.alt = `Portada de ${playlistMeta.name || 'la playlist'}`;
-        pPlaylistCover.classList.remove('hidden');
-        pArtworkFallback.classList.add('hidden');
+        if (!pPlaylistCover.getAttribute('src') && playlistMeta.image && playlistMeta.image.startsWith('https://')) {
+          pPlaylistCover.src = playlistMeta.image;
+          pPlaylistCover.classList.remove('hidden');
+          pArtworkFallback.classList.add('hidden');
+        }
       }
     }
 
