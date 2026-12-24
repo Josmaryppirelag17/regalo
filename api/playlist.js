@@ -6,26 +6,29 @@
  *   SPOTIFY_PLAYLIST_ID    = ID o enlace público de tu playlist de Spotify
  *   SPOTIFY_CLIENT_ID      = (Opcional) Client ID de Spotify Developer Dashboard
  *   SPOTIFY_CLIENT_SECRET  = (Opcional) Client Secret de Spotify Developer Dashboard
- *
- * Nota: Si solo configuras SPOTIFY_PLAYLIST_ID (sin Client ID/Secret), igualmente
- *       carga la portada, título, canciones y vistas previas de audio reproducibles.
  */
 
 const SPOTIFY_TOKEN_URL = 'https://accounts.spotify.com/api/token';
 const SPOTIFY_API_BASE = 'https://api.spotify.com/v1';
 const SPOTIFY_ID_RE = /^[a-zA-Z0-9]{10,32}$/;
 
-// Caché en memoria para reducir llamadas repetidas en instancias calientes
 let spotifyTokenCache = null;
 let playlistCache = null;
 
+function stripWrappingQuotes(value) {
+  return String(value || '')
+    .trim()
+    .replace(/^["'`]+|["'`]+$/g, '')
+    .trim();
+}
+
 function extractPlaylistId(raw) {
-  const value = String(raw || '').trim();
+  const value = stripWrappingQuotes(raw);
   if (!value) return '';
   if (SPOTIFY_ID_RE.test(value)) return value;
-  const uriMatch = value.match(/^spotify:playlist:([a-zA-Z0-9]{10,32})$/);
+  const uriMatch = value.match(/spotify:playlist:([a-zA-Z0-9]{10,32})/i);
   if (uriMatch) return uriMatch[1];
-  const urlMatch = value.match(/open\.spotify\.com\/(?:embed\/)?playlist\/([a-zA-Z0-9]{10,32})/);
+  const urlMatch = value.match(/playlist\/([a-zA-Z0-9]{10,32})/i);
   if (urlMatch) return urlMatch[1];
   return '';
 }
@@ -41,7 +44,35 @@ function safeImageUrl(raw) {
 }
 
 function cleanText(raw) {
-  return typeof raw === 'string' ? raw.replace(/\u00a0/g, ' ').trim() : '';
+  return typeof raw === 'string'
+    ? raw.replace(/\u00a0/g, ' ').replace(/<[^>]*>/g, '').trim()
+    : '';
+}
+
+function getQueryParam(req, key) {
+  if (req.query && typeof req.query[key] === 'string') {
+    return req.query[key];
+  }
+  try {
+    const parsed = new URL(req.url || '/', 'http://localhost');
+    return parsed.searchParams.get(key) || '';
+  } catch {
+    return '';
+  }
+}
+
+function withTimeout(ms) {
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+    return AbortSignal.timeout(ms);
+  }
+  return undefined;
+}
+
+function sendJson(res, statusCode, payload, cacheHeader) {
+  if (cacheHeader && typeof res.setHeader === 'function') {
+    res.setHeader('Cache-Control', cacheHeader);
+  }
+  return res.status(statusCode).json(payload);
 }
 
 async function getSpotifyAppToken(clientId, clientSecret) {
@@ -57,6 +88,7 @@ async function getSpotifyAppToken(clientId, clientSecret) {
       'Content-Type': 'application/x-www-form-urlencoded',
     },
     body: new URLSearchParams({ grant_type: 'client_credentials' }),
+    signal: withTimeout(5000),
   });
 
   const data = await resp.json().catch(() => ({}));
@@ -72,27 +104,102 @@ async function getSpotifyAppToken(clientId, clientSecret) {
   return data.access_token;
 }
 
+function normalizeApiTracks(items, fallbackCover) {
+  if (!Array.isArray(items)) return [];
+  return items
+    .map((entry) => entry?.track || entry?.item || null)
+    .filter((t) => Boolean(t && t.id && t.name))
+    .slice(0, 50)
+    .map((t) => ({
+      id: t.id,
+      name: cleanText(t.name),
+      artists:
+        (t.artists || [])
+          .map((a) => cleanText(a?.name))
+          .filter(Boolean)
+          .join(', ') || 'Artista',
+      album: cleanText(t.album?.name),
+      image:
+        safeImageUrl(
+          t.album?.images?.[0]?.url || t.album?.images?.[t.album.images.length - 1]?.url
+        ) || fallbackCover,
+      previewUrl: safeImageUrl(t.preview_url),
+      durationMs: typeof t.duration_ms === 'number' ? t.duration_ms : 0,
+      url: safeSpotifyUrl(t.external_urls?.spotify) || `https://open.spotify.com/track/${t.id}`,
+    }));
+}
+
+async function fetchSpotifyOEmbed(playlistId) {
+  try {
+    const target = `https://open.spotify.com/playlist/${encodeURIComponent(playlistId)}`;
+    const resp = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(target)}`, {
+      signal: withTimeout(4500),
+    });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    if (!data || typeof data !== 'object') return null;
+    return {
+      name: cleanText(data.title) || 'Nuestra Playlist',
+      description: '',
+      image: safeImageUrl(data.thumbnail_url),
+      owner: '',
+      trackCount: 0,
+      url: target,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function parseEmbedEntity(html) {
+  const nextMatch = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  if (nextMatch) {
+    try {
+      const data = JSON.parse(nextMatch[1]);
+      const entity = data?.props?.pageProps?.state?.data?.entity;
+      if (entity && Array.isArray(entity.trackList) && entity.trackList.length > 0) {
+        return entity;
+      }
+    } catch {
+      // Continuar con initial-state
+    }
+  }
+
+  const stateMatch = html.match(/<script id="initial-state"[^>]*>([\s\S]*?)<\/script>/);
+  if (stateMatch) {
+    try {
+      const decoded = Buffer.from(stateMatch[1].trim(), 'base64').toString('utf8');
+      const data = JSON.parse(decoded);
+      const entity = data?.state?.data?.entity || data?.data?.entity;
+      if (entity && Array.isArray(entity.trackList) && entity.trackList.length > 0) {
+        return entity;
+      }
+    } catch {
+      // Sin datos parseables
+    }
+  }
+
+  return null;
+}
+
 async function fetchSpotifyEmbedPlaylist(playlistId) {
   try {
     const resp = await fetch(
       `https://open.spotify.com/embed/playlist/${encodeURIComponent(playlistId)}`,
       {
         headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; NavidadContigo/1.0)',
-          Accept: 'text/html',
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+          Accept: 'text/html,application/xhtml+xml',
+          'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8',
         },
+        signal: withTimeout(6500),
       }
     );
     if (!resp.ok) return null;
     const html = await resp.text();
-    const match = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
-    if (!match) return null;
-
-    const data = JSON.parse(match[1]);
-    const entity = data?.props?.pageProps?.state?.data?.entity;
-    if (!entity || !Array.isArray(entity.trackList) || entity.trackList.length === 0) {
-      return null;
-    }
+    const entity = parseEmbedEntity(html);
+    if (!entity) return null;
 
     const sources = Array.isArray(entity.coverArt?.sources) ? entity.coverArt.sources : [];
     const largestCover = sources.reduce((best, cur) => {
@@ -134,6 +241,7 @@ async function fetchSpotifyEmbedPlaylist(playlistId) {
     return {
       configured: true,
       apiEnabled: true,
+      source: 'spotify-embed',
       playlistId,
       playlist: {
         name: cleanText(entity.name || entity.title) || 'Nuestra Playlist',
@@ -152,31 +260,46 @@ async function fetchSpotifyEmbedPlaylist(playlistId) {
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
-    res.setHeader('Allow', 'GET');
-    return res.status(405).json({ error: 'Método no permitido' });
+    if (typeof res.setHeader === 'function') res.setHeader('Allow', 'GET');
+    return sendJson(res, 405, { error: 'Método no permitido' });
   }
 
-  const clientId = (process.env.SPOTIFY_CLIENT_ID || '').trim();
-  const clientSecret = (process.env.SPOTIFY_CLIENT_SECRET || '').trim();
-  const envPlaylistId = extractPlaylistId(process.env.SPOTIFY_PLAYLIST_ID || '');
-  const queryPlaylistId = extractPlaylistId(
-    typeof req.query?.id === 'string' ? req.query.id : ''
+  const clientId = stripWrappingQuotes(
+    process.env.SPOTIFY_CLIENT_ID || process.env.VITE_SPOTIFY_CLIENT_ID || ''
   );
+  const clientSecret = stripWrappingQuotes(process.env.SPOTIFY_CLIENT_SECRET || '');
+  const envPlaylistId = extractPlaylistId(
+    process.env.SPOTIFY_PLAYLIST_ID ||
+      process.env.SPOTIFY_PLAYLIST_URL ||
+      process.env.VITE_SPOTIFY_PLAYLIST_ID ||
+      ''
+  );
+  const queryPlaylistId = extractPlaylistId(getQueryParam(req, 'id'));
   const playlistId = envPlaylistId || queryPlaylistId;
 
   if (!playlistId) {
-    res.setHeader('Cache-Control', 'no-store');
-    return res.status(200).json({
-      configured: false,
-      playlistId: '',
-      playlist: null,
-      tracks: [],
-    });
+    return sendJson(
+      res,
+      200,
+      {
+        configured: false,
+        apiEnabled: false,
+        source: 'none',
+        playlistId: '',
+        playlist: null,
+        tracks: [],
+      },
+      'no-store'
+    );
   }
 
   if (playlistCache && playlistCache.id === playlistId && playlistCache.expiresAt > Date.now()) {
-    res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
-    return res.status(200).json(playlistCache.payload);
+    return sendJson(
+      res,
+      200,
+      playlistCache.payload,
+      's-maxage=300, stale-while-revalidate=600'
+    );
   }
 
   let apiMeta = null;
@@ -185,36 +308,33 @@ export default async function handler(req, res) {
     try {
       const token = await getSpotifyAppToken(clientId, clientSecret);
       if (token) {
+        const headers = { Authorization: `Bearer ${token}` };
         const resp = await fetch(`${SPOTIFY_API_BASE}/playlists/${encodeURIComponent(playlistId)}`, {
-          headers: { Authorization: `Bearer ${token}` },
+          headers,
+          signal: withTimeout(5500),
         });
+
         if (resp.ok) {
           const raw = await resp.json();
           const rawCover = safeImageUrl(raw.images?.[0]?.url);
           const container =
             raw.items?.items && raw.items.items.length > 0 ? raw.items : raw.tracks;
-          const tracks = (container?.items || [])
-            .map((entry) => entry?.track || entry?.item || null)
-            .filter((t) => Boolean(t && t.id && t.name))
-            .slice(0, 50)
-            .map((t) => ({
-              id: t.id,
-              name: cleanText(t.name),
-              artists:
-                (t.artists || [])
-                  .map((a) => cleanText(a?.name))
-                  .filter(Boolean)
-                  .join(', ') || 'Artista',
-              album: cleanText(t.album?.name),
-              image:
-                safeImageUrl(
-                  t.album?.images?.[0]?.url ||
-                    t.album?.images?.[t.album.images.length - 1]?.url
-                ) || rawCover,
-              previewUrl: safeImageUrl(t.preview_url),
-              durationMs: typeof t.duration_ms === 'number' ? t.duration_ms : 0,
-              url: safeSpotifyUrl(t.external_urls?.spotify),
-            }));
+          let tracks = normalizeApiTracks(container?.items, rawCover);
+
+          // Si el objeto principal no trajo canciones, intenta /items y /tracks directamente
+          if (tracks.length === 0) {
+            for (const sub of ['items', 'tracks']) {
+              const subResp = await fetch(
+                `${SPOTIFY_API_BASE}/playlists/${encodeURIComponent(playlistId)}/${sub}?limit=50`,
+                { headers, signal: withTimeout(4500) }
+              );
+              if (subResp.ok) {
+                const subData = await subResp.json();
+                tracks = normalizeApiTracks(subData?.items, rawCover);
+                if (tracks.length > 0) break;
+              }
+            }
+          }
 
           apiMeta = {
             name: cleanText(raw.name) || 'Nuestra Playlist',
@@ -222,15 +342,17 @@ export default async function handler(req, res) {
             image: rawCover,
             owner: cleanText(raw.owner?.display_name),
             trackCount: typeof container?.total === 'number' ? container.total : tracks.length,
-            url: safeSpotifyUrl(raw.external_urls?.spotify),
+            url:
+              safeSpotifyUrl(raw.external_urls?.spotify) ||
+              `https://open.spotify.com/playlist/${playlistId}`,
           };
 
           if (tracks.length > 0) {
-            // La Web API de Spotify suele devolver preview_url: null; completamos
-            // las vistas previas reproducibles desde los metadatos públicos del embed.
+            let source = 'spotify-api';
             if (tracks.some((t) => !t.previewUrl)) {
               const embedData = await fetchSpotifyEmbedPlaylist(playlistId);
               if (embedData?.tracks?.length) {
+                source = 'spotify-api+embed';
                 const previewById = new Map();
                 for (const et of embedData.tracks) {
                   if (et.id && et.previewUrl) previewById.set(et.id, et.previewUrl);
@@ -246,6 +368,7 @@ export default async function handler(req, res) {
             const payload = {
               configured: true,
               apiEnabled: true,
+              source,
               playlistId,
               playlist: apiMeta,
               tracks,
@@ -255,13 +378,12 @@ export default async function handler(req, res) {
               payload,
               expiresAt: Date.now() + 5 * 60 * 1000,
             };
-            res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
-            return res.status(200).json(payload);
+            return sendJson(res, 200, payload, 's-maxage=300, stale-while-revalidate=600');
           }
         }
       }
     } catch {
-      // Continuar con el respaldo público del embed
+      // Continuar con respaldo público
     }
   }
 
@@ -279,16 +401,21 @@ export default async function handler(req, res) {
       payload: embedPayload,
       expiresAt: Date.now() + 5 * 60 * 1000,
     };
-    res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
-    return res.status(200).json(embedPayload);
+    return sendJson(res, 200, embedPayload, 's-maxage=300, stale-while-revalidate=600');
   }
 
-  res.setHeader('Cache-Control', 's-maxage=60');
-  return res.status(200).json({
-    configured: true,
-    apiEnabled: false,
-    playlistId,
-    playlist: apiMeta,
-    tracks: [],
-  });
+  const oembedMeta = apiMeta || (await fetchSpotifyOEmbed(playlistId));
+  return sendJson(
+    res,
+    200,
+    {
+      configured: true,
+      apiEnabled: false,
+      source: 'embed-only',
+      playlistId,
+      playlist: oembedMeta,
+      tracks: [],
+    },
+    's-maxage=60'
+  );
 }

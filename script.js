@@ -3367,7 +3367,7 @@
    *    SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET) en Settings > Secrets.
    *  - Opción B: Pega aquí el enlace o ID de tu playlist pública.
    * ------------------------------------------------------------------- */
-  const SPOTIFY_PLAYLIST_ID = '';
+  const SPOTIFY_PLAYLIST_ID = '7lWqErXK3PTJDvPeUAaEm5';
   const SPOTIFY_ID_RE = /^[a-zA-Z0-9]{10,32}$/;
 
   const BUILTIN_TRACKS = [
@@ -3510,12 +3510,12 @@
     }
 
     function extractPlaylistId(raw) {
-      const value = String(raw || '').trim();
+      const value = String(raw || '').trim().replace(/^["'`]+|["'`]+$/g, '').trim();
       if (!value) return '';
       if (SPOTIFY_ID_RE.test(value)) return value;
-      const uriMatch = value.match(/^spotify:playlist:([a-zA-Z0-9]{10,32})$/);
+      const uriMatch = value.match(/spotify:playlist:([a-zA-Z0-9]{10,32})/i);
       if (uriMatch) return uriMatch[1];
-      const urlMatch = value.match(/open\.spotify\.com\/(?:embed\/)?playlist\/([a-zA-Z0-9]{10,32})/);
+      const urlMatch = value.match(/playlist\/([a-zA-Z0-9]{10,32})/i);
       if (urlMatch) return urlMatch[1];
       return '';
     }
@@ -3932,9 +3932,57 @@
       });
     }
 
+    const pDeckEl = document.querySelector('.player-deck');
+    const pQueueWrap = document.querySelector('.player-queue-wrap');
+
+    function showSpotifyEmbedOnly(playlistId) {
+      pState.mode = 'spotify-embed';
+      pState.playing = false;
+      stopSynth();
+      stopRaf();
+      try { audioEl.pause(); } catch {}
+      if (pDeckEl) pDeckEl.classList.add('hidden');
+      if (pQueueWrap) pQueueWrap.classList.add('hidden');
+      if (pEmbedWrap && pEmbedFrame && SPOTIFY_ID_RE.test(playlistId)) {
+        pEmbedFrame.src = `https://open.spotify.com/embed/playlist/${encodeURIComponent(playlistId)}?utm_source=generator&theme=0`;
+        pEmbedFrame.style.height = '452px';
+        pEmbedWrap.classList.remove('hidden');
+      }
+      if (pStatus) pStatus.textContent = 'Lista en Spotify';
+    }
+
+    function applyPlaylistMeta(playlistMeta) {
+      if (!playlistMeta) return;
+      if (pPlaylistName && playlistMeta.name) {
+        pPlaylistName.textContent = playlistMeta.name;
+      }
+      if (pPlaylistDesc) {
+        const rawDesc = String(playlistMeta.description || '').replace(/<[^>]*>/g, '').trim();
+        if (rawDesc) {
+          pPlaylistDesc.textContent = rawDesc;
+        } else if (playlistMeta.owner) {
+          pPlaylistDesc.textContent = `Una selección hecha por ${playlistMeta.owner} para acompañarte en nuestra primera Navidad juntos.`;
+        } else {
+          pPlaylistDesc.textContent =
+            'Una selección especial de canciones pensadas para ti en nuestra primera Navidad juntos.';
+        }
+      }
+      if (pPlaylistCover && pArtworkFallback && playlistMeta.image && playlistMeta.image.startsWith('https://')) {
+        pPlaylistCover.src = playlistMeta.image;
+        pPlaylistCover.alt = `Portada de ${playlistMeta.name || 'la playlist'}`;
+        pPlaylistCover.classList.remove('hidden');
+        pArtworkFallback.classList.add('hidden');
+      }
+    }
+
     async function tryLoadSpotifyPlaylist() {
       const localId = extractPlaylistId(SPOTIFY_PLAYLIST_ID);
       const endpoint = localId ? `/api/playlist?id=${encodeURIComponent(localId)}` : '/api/playlist';
+
+      if (localId && pStatus) {
+        pStatus.textContent = 'Cargando playlist…';
+      }
+
       try {
         const resp = await fetch(endpoint);
         if (resp.ok) {
@@ -3942,29 +3990,12 @@
           const serverId = extractPlaylistId(data.playlistId || '');
           const finalId = serverId || localId;
           const playlistMeta = data.playlist;
-          if (playlistMeta) {
-            if (pPlaylistName && playlistMeta.name) {
-              pPlaylistName.textContent = playlistMeta.name;
-            }
-            if (pPlaylistDesc) {
-              const rawDesc = String(playlistMeta.description || '').replace(/<[^>]*>/g, '').trim();
-              if (rawDesc) {
-                pPlaylistDesc.textContent = rawDesc;
-              } else if (playlistMeta.owner) {
-                pPlaylistDesc.textContent = `Una selección hecha por ${playlistMeta.owner} para acompañarte en nuestra primera Navidad juntos.`;
-              } else {
-                pPlaylistDesc.textContent =
-                  'Una selección especial de canciones pensadas para ti en nuestra primera Navidad juntos.';
-              }
-            }
-            if (pPlaylistCover && pArtworkFallback && playlistMeta.image && playlistMeta.image.startsWith('https://')) {
-              pPlaylistCover.src = playlistMeta.image;
-              pPlaylistCover.alt = `Portada de ${playlistMeta.name || 'la playlist'}`;
-              pPlaylistCover.classList.remove('hidden');
-              pArtworkFallback.classList.add('hidden');
-            }
-          }
+          applyPlaylistMeta(playlistMeta);
+
           if (finalId && Array.isArray(data.tracks) && data.tracks.length > 0) {
+            if (pDeckEl) pDeckEl.classList.remove('hidden');
+            if (pQueueWrap) pQueueWrap.classList.remove('hidden');
+            if (pEmbedFrame) pEmbedFrame.style.height = '';
             const fallbackCover = playlistMeta?.image || '';
             pState.tracks = data.tracks.map((t) => ({
               ...t,
@@ -3977,21 +4008,34 @@
             selectTrack(0, false);
             return;
           }
-          if (finalId && pEmbedWrap && pEmbedFrame) {
-            pEmbedFrame.src = `https://open.spotify.com/embed/playlist/${encodeURIComponent(finalId)}?utm_source=generator&theme=0`;
-            pEmbedWrap.classList.remove('hidden');
+
+          if (finalId) {
+            showSpotifyEmbedOnly(finalId);
+            return;
           }
         }
-      } catch {}
-
-      if (localId && pEmbedWrap && pEmbedFrame) {
-        pEmbedFrame.src = `https://open.spotify.com/embed/playlist/${encodeURIComponent(localId)}?utm_source=generator&theme=0`;
-        pEmbedWrap.classList.remove('hidden');
+      } catch {
+        // Sin respuesta del endpoint /api/playlist
       }
+
+      if (localId) {
+        showSpotifyEmbedOnly(localId);
+        return;
+      }
+
+      // Solo si no hay ninguna playlist de Spotify configurada
+      selectTrack(0, false);
     }
 
     syncVolumeUI();
-    selectTrack(0, false);
+    if (!extractPlaylistId(SPOTIFY_PLAYLIST_ID)) {
+      selectTrack(0, false);
+    } else {
+      if (pTitle) pTitle.textContent = 'Cargando canciones…';
+      if (pArtist) pArtist.textContent = 'Conectando con Spotify';
+      if (pQueueCount) pQueueCount.textContent = '…';
+      pQueue.innerHTML = '';
+    }
     tryLoadSpotifyPlaylist();
   }
 
