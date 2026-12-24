@@ -3273,34 +3273,44 @@
   }
 
   /* -------------------------------------------------------------------
-   * 11. CINCO PLANES SENCILLOS PARA PASAR JUNTOS
+   * 11. SIETE METAS PARA CUMPLIR JUNTOS
    * ------------------------------------------------------------------- */
   const NEXT_YEAR = new Date().getFullYear() + 1;
   const PLANS_TOGETHER = [
     {
       num: '01',
-      title: 'Una tarde entera sin mirar el reloj',
-      line: 'Solo tú, yo, algo rico para tomar y una conversación que no tenga prisa por terminar.',
+      title: 'Nuestro primer gran logro celebrado en pareja',
+      line: 'Apoyarnos en nuestros proyectos y metas personales/profesionales de 2027 y celebrar cada triunfo como de los dos.',
     },
     {
       num: '02',
-      title: 'Ir a un lugar nuevo juntos',
-      line: 'Aunque sea cerca, para estrenar fotos, risas y un recuerdo que sea solo nuestro.',
+      title: 'Nuestra primera experiencia totalmente nueva',
+      line: 'Atrevernos a hacer algo que ninguno haya intentado antes, solo por la emoción de vivirlo juntos.',
     },
     {
       num: '03',
-      title: 'Compartir nuestra música',
-      line: 'Escuchar juntos las canciones que nos gustan y elegir una que siempre nos recuerde al otro.',
+      title: 'Nuestra primera noche mágica sin pantallas',
+      line: 'Elegir un día especial en el 2027 para apagar los teléfonos y disfrutar de una cena o velada entera solo para nosotros.',
     },
     {
       num: '04',
-      title: 'Improvisar una comida juntos',
-      line: 'Cocinar algo sencillo entre bromas y terminar brindando por todo lo bonito que viene.',
+      title: 'Nuestra primera receta inventada juntos',
+      line: 'Poner nuestra música favorita, entrar a la cocina sin un plan perfecto y reírnos mientras creamos algo delicioso.',
     },
     {
       num: '05',
-      title: 'Celebrar la próxima Navidad lado a lado',
-      line: 'Volver a abrir este regalo el próximo diciembre y sonreír por lo que vivimos este año.',
+      title: 'Nuestro primer amanecer o atardecer inolvidable del año',
+      line: 'Detener el tiempo bajo un cielo despejado para admirarlo en silencio y agradecer por habernos encontrado.',
+    },
+    {
+      num: '06',
+      title: 'Nuestro primer álbum de recuerdos 2027',
+      line: 'Guardar al menos una foto especial cada mes para poder ver, al terminar el año, todo lo que crecimos y vivimos juntos.',
+    },
+    {
+      num: '07',
+      title: 'Nuestra segunda Navidad juntos (diciembre 2027)',
+      line: 'Llegar al próximo diciembre, mirar atrás hacia este momento y sonreír por todas las primeras veces que logramos cumplir.',
     },
   ];
 
@@ -3347,6 +3357,641 @@
 
       plansListEl.appendChild(li);
     });
+  }
+
+  /* -------------------------------------------------------------------
+   * 12. CAPÍTULO 04: REPRODUCTOR MUSICAL EN LA PÁGINA (SPOTIFY + AUDIO)
+   *
+   * Para cargar tu playlist real de Spotify automáticamente:
+   *  - Opción A: Configura SPOTIFY_PLAYLIST_ID (y opcionalmente
+   *    SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET) en Settings > Secrets.
+   *  - Opción B: Pega aquí el enlace o ID de tu playlist pública.
+   * ------------------------------------------------------------------- */
+  const SPOTIFY_PLAYLIST_ID = '';
+  const SPOTIFY_ID_RE = /^[a-zA-Z0-9]{10,32}$/;
+
+  const BUILTIN_TRACKS = [
+    {
+      id: 'builtin-1',
+      name: 'Noche de Paz',
+      artists: 'Cajita de música · Instrumental',
+      album: 'Especial de Navidad',
+      image: '',
+      durationMs: 26000,
+      kind: 'synth',
+      notes: [
+        [392.0, 0.0, 0.72], [440.0, 0.75, 0.25], [392.0, 1.05, 0.55], [329.63, 1.65, 1.15],
+        [392.0, 2.95, 0.72], [440.0, 3.7, 0.25], [392.0, 4.0, 0.55], [329.63, 4.6, 1.15],
+        [587.33, 5.95, 0.95], [587.33, 6.95, 0.5], [493.88, 7.5, 1.25],
+        [523.25, 8.95, 0.95], [523.25, 9.95, 0.5], [392.0, 10.5, 1.25],
+        [440.0, 11.95, 0.85], [440.0, 12.85, 0.45], [523.25, 13.35, 0.65], [493.88, 14.05, 0.4],
+        [440.0, 14.5, 0.55], [392.0, 15.1, 1.1], [440.0, 16.3, 0.55], [392.0, 16.9, 0.5],
+        [329.63, 17.45, 1.35],
+        [587.33, 19.0, 0.8], [587.33, 19.85, 0.45], [698.46, 20.35, 0.6], [587.33, 21.0, 0.45],
+        [493.88, 21.5, 0.95], [523.25, 22.5, 1.1], [659.25, 23.7, 1.6],
+      ],
+    },
+    {
+      id: 'builtin-2',
+      name: 'Campanas de Invierno',
+      artists: 'Cajita de música · Instrumental',
+      album: 'Especial de Navidad',
+      image: '',
+      durationMs: 22000,
+      kind: 'synth',
+      notes: [
+        [659.25, 0.0, 0.42], [659.25, 0.48, 0.42], [659.25, 0.96, 0.85],
+        [659.25, 1.95, 0.42], [659.25, 2.43, 0.42], [659.25, 2.91, 0.85],
+        [659.25, 3.9, 0.42], [783.99, 4.38, 0.42], [523.25, 4.86, 0.62], [587.33, 5.54, 0.3], [659.25, 5.9, 1.25],
+        [698.46, 7.35, 0.42], [698.46, 7.83, 0.42], [698.46, 8.31, 0.62], [698.46, 8.98, 0.32],
+        [698.46, 9.35, 0.42], [659.25, 9.83, 0.42], [659.25, 10.31, 0.42], [659.25, 10.78, 0.25],
+        [659.25, 11.08, 0.42], [587.33, 11.55, 0.42], [587.33, 12.03, 0.42], [659.25, 12.51, 0.42],
+        [587.33, 12.99, 0.8], [783.99, 13.88, 1.15],
+        [659.25, 15.25, 0.45], [783.99, 15.75, 0.45], [523.25, 16.25, 0.68], [587.33, 16.98, 0.35],
+        [659.25, 17.4, 1.05], [783.99, 18.6, 0.5], [698.46, 19.15, 0.5], [587.33, 19.7, 0.6], [523.25, 20.35, 1.5],
+      ],
+    },
+    {
+      id: 'builtin-3',
+      name: 'Brillo de Diciembre',
+      artists: 'Cajita de música · Instrumental',
+      album: 'Especial de Navidad',
+      image: '',
+      durationMs: 24000,
+      kind: 'synth',
+      notes: [
+        [523.25, 0.0, 0.7], [659.25, 0.75, 0.55], [783.99, 1.35, 0.85], [659.25, 2.25, 0.65],
+        [587.33, 3.0, 0.7], [698.46, 3.75, 0.55], [880.0, 4.35, 0.85], [698.46, 5.25, 0.65],
+        [659.25, 6.0, 0.7], [783.99, 6.75, 0.55], [1046.5, 7.35, 1.1], [880.0, 8.55, 0.55],
+        [783.99, 9.2, 0.85], [659.25, 10.1, 0.65], [587.33, 10.85, 1.25],
+        [523.25, 12.4, 0.7], [587.33, 13.15, 0.55], [659.25, 13.75, 0.85], [783.99, 14.65, 0.65],
+        [880.0, 15.4, 0.7], [783.99, 16.15, 0.55], [659.25, 16.75, 0.85], [587.33, 17.65, 0.65],
+        [523.25, 18.4, 0.75], [659.25, 19.2, 0.6], [783.99, 19.85, 0.8], [1046.5, 20.75, 1.9],
+      ],
+    },
+    {
+      id: 'builtin-4',
+      name: 'Nuestro Diciembre',
+      artists: 'Cajita de música · Instrumental',
+      album: 'Especial de Navidad',
+      image: '',
+      durationMs: 24000,
+      kind: 'synth',
+      notes: [
+        [392.0, 0.0, 0.85], [493.88, 0.9, 0.6], [587.33, 1.55, 0.9], [783.99, 2.5, 1.0],
+        [659.25, 3.6, 0.7], [587.33, 4.35, 0.65], [493.88, 5.05, 1.15],
+        [440.0, 6.4, 0.7], [523.25, 7.15, 0.65], [659.25, 7.85, 0.95], [587.33, 8.9, 1.1],
+        [523.25, 10.15, 0.7], [493.88, 10.9, 0.65], [392.0, 11.6, 1.35],
+        [587.33, 13.2, 0.75], [659.25, 14.0, 0.65], [783.99, 14.7, 0.95], [880.0, 15.75, 0.75],
+        [783.99, 16.6, 0.65], [659.25, 17.3, 0.9], [587.33, 18.3, 0.85],
+        [523.25, 19.3, 0.75], [493.88, 20.1, 0.65], [392.0, 20.85, 2.0],
+      ],
+    },
+  ];
+
+  const pArtwork = document.getElementById('player-artwork');
+  const pPlaylistCover = document.getElementById('player-playlist-cover');
+  const pArtworkFallback = document.getElementById('player-artwork-fallback');
+  const pPlaylistName = document.getElementById('player-playlist-name');
+  const pPlaylistDesc = document.getElementById('player-playlist-desc');
+  const pStatus = document.getElementById('player-status');
+  const pTitle = document.getElementById('player-title');
+  const pArtist = document.getElementById('player-artist');
+  const pSeek = document.getElementById('player-seek');
+  const pCurTime = document.getElementById('player-current-time');
+  const pDurTime = document.getElementById('player-duration');
+  const pShuffleBtn = document.getElementById('btn-player-shuffle');
+  const pPrevBtn = document.getElementById('btn-player-prev');
+  const pPlayBtn = document.getElementById('btn-player-play');
+  const pPlayIcon = document.getElementById('icon-player-play');
+  const pPauseIcon = document.getElementById('icon-player-pause');
+  const pNextBtn = document.getElementById('btn-player-next');
+  const pRepeatBtn = document.getElementById('btn-player-repeat');
+  const pMuteBtn = document.getElementById('btn-player-mute');
+  const pVolOn = document.getElementById('icon-vol-on');
+  const pVolOff = document.getElementById('icon-vol-off');
+  const pVolume = document.getElementById('player-volume');
+  const pSpotifyLink = document.getElementById('player-spotify-link');
+  const pEmbedWrap = document.getElementById('spotify-embed-wrap');
+  const pEmbedFrame = document.getElementById('spotify-embed-frame');
+  const pQueueTitle = document.getElementById('player-queue-title');
+  const pQueueCount = document.getElementById('player-queue-count');
+  const pQueue = document.getElementById('player-queue');
+
+  if (pPlayBtn && pQueue) {
+    const audioEl = new Audio();
+    audioEl.preload = 'none';
+
+    const pState = {
+      tracks: BUILTIN_TRACKS.slice(),
+      index: 0,
+      playing: false,
+      shuffle: false,
+      repeat: false,
+      volume: 0.7,
+      muted: false,
+      elapsedSec: 0,
+      durationSec: 26,
+      lastTickMs: 0,
+      rafId: null,
+      synthCtx: null,
+      synthGain: null,
+      synthTimers: [],
+      mode: 'builtin', // 'builtin' | 'spotify-preview' | 'spotify-embed'
+    };
+
+    audioEl.volume = pState.volume;
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${String(r).padStart(2, '0')}`;
+    }
+
+    function extractPlaylistId(raw) {
+      const value = String(raw || '').trim();
+      if (!value) return '';
+      if (SPOTIFY_ID_RE.test(value)) return value;
+      const uriMatch = value.match(/^spotify:playlist:([a-zA-Z0-9]{10,32})$/);
+      if (uriMatch) return uriMatch[1];
+      const urlMatch = value.match(/open\.spotify\.com\/(?:embed\/)?playlist\/([a-zA-Z0-9]{10,32})/);
+      if (urlMatch) return urlMatch[1];
+      return '';
+    }
+
+    function ensureSynth() {
+      if (!pState.synthCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        pState.synthCtx = new Ctx();
+        pState.synthGain = pState.synthCtx.createGain();
+        pState.synthGain.gain.value = pState.muted ? 0 : pState.volume * 0.42;
+        pState.synthGain.connect(pState.synthCtx.destination);
+      }
+      if (pState.synthCtx.state === 'suspended') {
+        pState.synthCtx.resume().catch(() => {});
+      }
+      return pState.synthCtx;
+    }
+
+    function stopSynth() {
+      pState.synthTimers.forEach((id) => window.clearTimeout(id));
+      pState.synthTimers = [];
+    }
+
+    function playSynthTone(freq, dur) {
+      const ctx = pState.synthCtx;
+      if (!ctx || !pState.synthGain) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const over = ctx.createOscillator();
+      const g = ctx.createGain();
+      const og = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      over.type = 'triangle';
+      over.frequency.setValueAtTime(freq * 2, now);
+      og.gain.setValueAtTime(0.16, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.24, now + 0.018);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.65);
+      osc.connect(g);
+      over.connect(og);
+      og.connect(g);
+      g.connect(pState.synthGain);
+      osc.start(now);
+      over.start(now);
+      osc.stop(now + dur + 0.72);
+      over.stop(now + dur + 0.72);
+    }
+
+    function scheduleSynthFrom(offsetSec) {
+      stopSynth();
+      const track = pState.tracks[pState.index];
+      if (!track || track.kind !== 'synth') return;
+      ensureSynth();
+      track.notes.forEach(([freq, startSec, durSec]) => {
+        if (startSec < offsetSec - 0.05) return;
+        const delayMs = Math.max(0, (startSec - offsetSec) * 1000);
+        const tId = window.setTimeout(() => {
+          if (pState.playing && pState.mode === 'builtin') {
+            playSynthTone(freq, durSec);
+          }
+        }, delayMs);
+        pState.synthTimers.push(tId);
+      });
+    }
+
+    function stopRaf() {
+      if (pState.rafId !== null) {
+        window.cancelAnimationFrame(pState.rafId);
+        pState.rafId = null;
+      }
+    }
+
+    function syncVolumeUI() {
+      const effective = pState.muted ? 0 : pState.volume;
+      audioEl.volume = effective;
+      if (pState.synthGain) {
+        pState.synthGain.gain.value = effective * 0.42;
+      }
+      if (pVolume) pVolume.value = String(effective);
+      if (pVolOn) pVolOn.classList.toggle('hidden', effective === 0);
+      if (pVolOff) pVolOff.classList.toggle('hidden', effective > 0);
+      if (pMuteBtn) {
+        pMuteBtn.setAttribute('aria-label', effective === 0 ? 'Activar sonido' : 'Silenciar');
+      }
+    }
+
+    function syncProgressUI() {
+      const dur = Math.max(1, pState.durationSec);
+      const pct = Math.max(0, Math.min(100, (pState.elapsedSec / dur) * 100));
+      if (pSeek) {
+        pSeek.value = String(pct);
+        pSeek.style.background = `linear-gradient(to right, #f3dc98 ${pct}%, rgba(248, 242, 231, 0.22) ${pct}%)`;
+      }
+      if (pCurTime) pCurTime.textContent = formatTime(pState.elapsedSec);
+      if (pDurTime) pDurTime.textContent = formatTime(dur);
+    }
+
+    function syncPlaybackUI() {
+      if (pArtwork) pArtwork.classList.toggle('is-playing', pState.playing);
+      if (pPlayIcon) pPlayIcon.classList.toggle('hidden', pState.playing);
+      if (pPauseIcon) pPauseIcon.classList.toggle('hidden', !pState.playing);
+      if (pPlayBtn) {
+        pPlayBtn.setAttribute('aria-label', pState.playing ? 'Pausar' : 'Reproducir');
+      }
+      if (pStatus) {
+        if (pState.mode === 'spotify-embed') {
+          pStatus.textContent = 'Lista para escuchar en Spotify';
+        } else {
+          pStatus.textContent = pState.playing ? 'Sonando ahora' : 'En pausa';
+        }
+      }
+      if (pShuffleBtn) {
+        pShuffleBtn.classList.toggle('is-active', pState.shuffle);
+        pShuffleBtn.setAttribute('aria-pressed', String(pState.shuffle));
+      }
+      if (pRepeatBtn) {
+        pRepeatBtn.classList.toggle('is-active', pState.repeat);
+        pRepeatBtn.setAttribute('aria-pressed', String(pState.repeat));
+      }
+    }
+
+    function renderQueue() {
+      pQueue.innerHTML = '';
+      if (pQueueCount) {
+        pQueueCount.textContent =
+          pState.tracks.length === 1 ? '1 canción' : `${pState.tracks.length} canciones`;
+      }
+      pState.tracks.forEach((track, idx) => {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'player-track-row' + (idx === pState.index ? ' is-active' : '');
+        btn.setAttribute('aria-current', idx === pState.index ? 'true' : 'false');
+
+        const num = document.createElement('span');
+        num.className = 'player-track-num';
+        num.textContent = idx === pState.index && pState.playing ? '♪' : String(idx + 1).padStart(2, '0');
+        btn.appendChild(num);
+
+        if (track.image && track.image.startsWith('https://')) {
+          const img = document.createElement('img');
+          img.className = 'player-track-thumb';
+          img.src = track.image;
+          img.alt = '';
+          img.loading = 'lazy';
+          img.referrerPolicy = 'no-referrer';
+          btn.appendChild(img);
+        } else {
+          const th = document.createElement('span');
+          th.className = 'player-track-thumb--note';
+          th.setAttribute('aria-hidden', 'true');
+          th.textContent = '♫';
+          btn.appendChild(th);
+        }
+
+        const copy = document.createElement('span');
+        copy.className = 'player-track-copy';
+        const nm = document.createElement('span');
+        nm.className = 'player-track-name';
+        nm.style.display = 'block';
+        nm.textContent = track.name || 'Sin título';
+        const sb = document.createElement('span');
+        sb.className = 'player-track-sub';
+        sb.style.display = 'block';
+        sb.textContent = track.artists || '';
+        copy.appendChild(nm);
+        copy.appendChild(sb);
+        btn.appendChild(copy);
+
+        if (track.durationMs) {
+          const d = document.createElement('span');
+          d.className = 'player-track-dur';
+          d.textContent = formatTime(track.durationMs / 1000);
+          btn.appendChild(d);
+        }
+
+        btn.addEventListener('click', () => {
+          selectTrack(idx, true);
+        });
+
+        li.appendChild(btn);
+        pQueue.appendChild(li);
+      });
+    }
+
+    function pickNextIndex(step) {
+      if (pState.tracks.length <= 1) return 0;
+      if (pState.shuffle && step > 0) {
+        let next = pState.index;
+        while (next === pState.index) {
+          next = Math.floor(Math.random() * pState.tracks.length);
+        }
+        return next;
+      }
+      return (pState.index + step + pState.tracks.length) % pState.tracks.length;
+    }
+
+    function pausePlayback() {
+      pState.playing = false;
+      stopSynth();
+      stopRaf();
+      try { audioEl.pause(); } catch {}
+      syncPlaybackUI();
+      renderQueue();
+    }
+
+    function startProgressLoop() {
+      stopRaf();
+      pState.lastTickMs = performance.now();
+      const step = (now) => {
+        if (!pState.playing) return;
+        const dt = Math.min(0.25, (now - pState.lastTickMs) / 1000 || 0.016);
+        pState.lastTickMs = now;
+
+        if (pState.mode === 'spotify-preview' && !Number.isNaN(audioEl.currentTime)) {
+          pState.elapsedSec = audioEl.currentTime;
+          if (audioEl.duration && Number.isFinite(audioEl.duration)) {
+            pState.durationSec = audioEl.duration;
+          }
+          syncProgressUI();
+        } else if (pState.mode === 'builtin') {
+          pState.elapsedSec += dt;
+          if (pState.elapsedSec >= pState.durationSec) {
+            if (pState.repeat) {
+              pState.elapsedSec = 0;
+              scheduleSynthFrom(0);
+            } else {
+              selectTrack(pickNextIndex(1), true);
+              return;
+            }
+          }
+          syncProgressUI();
+        }
+        pState.rafId = window.requestAnimationFrame(step);
+      };
+      pState.rafId = window.requestAnimationFrame(step);
+    }
+
+    function startPlayback() {
+      if (pState.mode === 'spotify-embed') {
+        if (pEmbedWrap) pEmbedWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+      // Pause global floating music so two melodies never clash
+      if (sound && sound.enabled) {
+        sound.setEnabled(false);
+      }
+
+      pState.playing = true;
+      if (pState.mode === 'spotify-preview') {
+        audioEl.play().catch(() => {
+          pState.playing = false;
+          syncPlaybackUI();
+          renderQueue();
+        });
+      } else {
+        scheduleSynthFrom(pState.elapsedSec);
+      }
+      syncPlaybackUI();
+      renderQueue();
+      startProgressLoop();
+    }
+
+    function selectTrack(idx, autoPlay) {
+      stopSynth();
+      stopRaf();
+      try { audioEl.pause(); } catch {}
+
+      pState.index = Math.max(0, Math.min(pState.tracks.length - 1, idx));
+      const track = pState.tracks[pState.index];
+      pState.elapsedSec = 0;
+      pState.durationSec = Math.max(1, (track.durationMs || 30000) / 1000);
+      pState.playing = false;
+
+      if (pTitle) pTitle.textContent = track.name || 'Sin título';
+      if (pArtist) {
+        pArtist.textContent = track.album ? `${track.artists} · ${track.album}` : track.artists;
+      }
+      if (pSpotifyLink) {
+        if (track.url && track.url.startsWith('https://open.spotify.com/')) {
+          pSpotifyLink.href = track.url;
+          pSpotifyLink.classList.remove('hidden');
+        } else {
+          pSpotifyLink.classList.add('hidden');
+        }
+      }
+
+      if (track.kind === 'synth') {
+        pState.mode = 'builtin';
+        if (pEmbedWrap) pEmbedWrap.classList.add('hidden');
+      } else if (track.previewUrl && track.previewUrl.startsWith('https://')) {
+        pState.mode = 'spotify-preview';
+        audioEl.src = track.previewUrl;
+        audioEl.currentTime = 0;
+        if (pEmbedWrap) pEmbedWrap.classList.add('hidden');
+      } else {
+        pState.mode = 'spotify-embed';
+        if (pEmbedWrap && pEmbedFrame && SPOTIFY_ID_RE.test(track.id)) {
+          pEmbedFrame.src = `https://open.spotify.com/embed/track/${encodeURIComponent(track.id)}?utm_source=generator&theme=0`;
+          pEmbedWrap.classList.remove('hidden');
+        }
+      }
+
+      syncProgressUI();
+      syncPlaybackUI();
+      renderQueue();
+      if (autoPlay && pState.mode !== 'spotify-embed') {
+        startPlayback();
+      }
+    }
+
+    audioEl.addEventListener('loadedmetadata', () => {
+      if (pState.mode === 'spotify-preview' && audioEl.duration && Number.isFinite(audioEl.duration)) {
+        pState.durationSec = audioEl.duration;
+        syncProgressUI();
+      }
+    });
+
+    audioEl.addEventListener('error', () => {
+      if (pState.mode !== 'spotify-preview') return;
+      const track = pState.tracks[pState.index];
+      pState.playing = false;
+      stopRaf();
+      if (track && pEmbedWrap && pEmbedFrame && SPOTIFY_ID_RE.test(track.id)) {
+        pState.mode = 'spotify-embed';
+        pEmbedFrame.src = `https://open.spotify.com/embed/track/${encodeURIComponent(track.id)}?utm_source=generator&theme=0`;
+        pEmbedWrap.classList.remove('hidden');
+      }
+      syncPlaybackUI();
+      renderQueue();
+    });
+
+    audioEl.addEventListener('ended', () => {
+      if (pState.repeat) {
+        audioEl.currentTime = 0;
+        pState.elapsedSec = 0;
+        audioEl.play().catch(() => {});
+      } else {
+        selectTrack(pickNextIndex(1), true);
+      }
+    });
+
+    pPlayBtn.addEventListener('click', () => {
+      if (pState.playing) {
+        pausePlayback();
+      } else {
+        startPlayback();
+      }
+    });
+
+    if (pPrevBtn) {
+      pPrevBtn.addEventListener('click', () => {
+        if (pState.elapsedSec > 3 && pState.mode !== 'spotify-embed') {
+          pState.elapsedSec = 0;
+          if (pState.mode === 'spotify-preview') audioEl.currentTime = 0;
+          else if (pState.playing) scheduleSynthFrom(0);
+          syncProgressUI();
+        } else {
+          selectTrack(pickNextIndex(-1), pState.playing);
+        }
+      });
+    }
+
+    if (pNextBtn) {
+      pNextBtn.addEventListener('click', () => {
+        selectTrack(pickNextIndex(1), pState.playing);
+      });
+    }
+
+    if (pShuffleBtn) {
+      pShuffleBtn.addEventListener('click', () => {
+        pState.shuffle = !pState.shuffle;
+        syncPlaybackUI();
+      });
+    }
+
+    if (pRepeatBtn) {
+      pRepeatBtn.addEventListener('click', () => {
+        pState.repeat = !pState.repeat;
+        syncPlaybackUI();
+      });
+    }
+
+    if (pSeek) {
+      pSeek.addEventListener('input', () => {
+        if (pState.mode === 'spotify-embed') return;
+        const pct = Number(pSeek.value) || 0;
+        pState.elapsedSec = (pct / 100) * pState.durationSec;
+        if (pState.mode === 'spotify-preview') {
+          try { audioEl.currentTime = pState.elapsedSec; } catch {}
+        } else if (pState.playing) {
+          scheduleSynthFrom(pState.elapsedSec);
+        }
+        syncProgressUI();
+      });
+    }
+
+    if (pVolume) {
+      pVolume.addEventListener('input', () => {
+        const nextVol = Number(pVolume.value);
+        pState.volume = Number.isFinite(nextVol) ? nextVol : 0.7;
+        pState.muted = pState.volume === 0;
+        syncVolumeUI();
+      });
+    }
+
+    if (pMuteBtn) {
+      pMuteBtn.addEventListener('click', () => {
+        pState.muted = !pState.muted;
+        if (!pState.muted && pState.volume === 0) pState.volume = 0.7;
+        syncVolumeUI();
+      });
+    }
+
+    async function tryLoadSpotifyPlaylist() {
+      const localId = extractPlaylistId(SPOTIFY_PLAYLIST_ID);
+      try {
+        const resp = await fetch('/api/playlist');
+        if (resp.ok) {
+          const data = await resp.json();
+          const serverId = extractPlaylistId(data.playlistId || '');
+          const finalId = serverId || localId;
+          const playlistMeta = data.playlist;
+          if (playlistMeta) {
+            if (pPlaylistName && playlistMeta.name) {
+              pPlaylistName.textContent = playlistMeta.name;
+            }
+            if (pPlaylistDesc) {
+              const rawDesc = String(playlistMeta.description || '').replace(/<[^>]*>/g, '').trim();
+              if (rawDesc) {
+                pPlaylistDesc.textContent = rawDesc;
+              } else if (playlistMeta.owner) {
+                pPlaylistDesc.textContent = `Una selección hecha por ${playlistMeta.owner} para acompañarte en nuestra primera Navidad juntos.`;
+              } else {
+                pPlaylistDesc.textContent =
+                  'Una selección especial de canciones pensadas para ti en nuestra primera Navidad juntos.';
+              }
+            }
+            if (pPlaylistCover && pArtworkFallback && playlistMeta.image && playlistMeta.image.startsWith('https://')) {
+              pPlaylistCover.src = playlistMeta.image;
+              pPlaylistCover.alt = `Portada de ${playlistMeta.name || 'la playlist'}`;
+              pPlaylistCover.classList.remove('hidden');
+              pArtworkFallback.classList.add('hidden');
+            }
+          }
+          if (finalId && Array.isArray(data.tracks) && data.tracks.length > 0) {
+            const fallbackCover = playlistMeta?.image || '';
+            pState.tracks = data.tracks.map((t) => ({
+              ...t,
+              image: t.image || fallbackCover,
+              kind: 'spotify',
+            }));
+            if (pQueueTitle && playlistMeta?.name) {
+              pQueueTitle.textContent = playlistMeta.name;
+            }
+            selectTrack(0, false);
+            return;
+          }
+          if (finalId && pEmbedWrap && pEmbedFrame) {
+            pEmbedFrame.src = `https://open.spotify.com/embed/playlist/${encodeURIComponent(finalId)}?utm_source=generator&theme=0`;
+            pEmbedWrap.classList.remove('hidden');
+          }
+        }
+      } catch {}
+
+      if (localId && pEmbedWrap && pEmbedFrame) {
+        pEmbedFrame.src = `https://open.spotify.com/embed/playlist/${encodeURIComponent(localId)}?utm_source=generator&theme=0`;
+        pEmbedWrap.classList.remove('hidden');
+      }
+    }
+
+    syncVolumeUI();
+    selectTrack(0, false);
+    tryLoadSpotifyPlaylist();
   }
 
   // Inicialización
