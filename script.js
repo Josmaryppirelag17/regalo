@@ -3934,8 +3934,9 @@
 
     async function tryLoadSpotifyPlaylist() {
       const localId = extractPlaylistId(SPOTIFY_PLAYLIST_ID);
+      const endpoint = localId ? `/api/playlist?id=${encodeURIComponent(localId)}` : '/api/playlist';
       try {
-        const resp = await fetch('/api/playlist');
+        const resp = await fetch(endpoint);
         if (resp.ok) {
           const data = await resp.json();
           const serverId = extractPlaylistId(data.playlistId || '');
